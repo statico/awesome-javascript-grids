@@ -1,0 +1,55 @@
+title: Simple Table
+homeUrl: https://www.simple-table.com
+demoUrl: https://www.simple-table.com/examples
+githubRepo: petera2c/simple-table
+npmPackage: simple-table-core
+license: MIT License
+revenueModel: Premium Support
+description: >
+  TypeScript data grid with official adapters for React, Vue, Angular, Svelte,
+  Solid and vanilla JS. Includes sorting, filtering, pinning, row grouping,
+  nested tables, pivots, inline charts, cell editing, CSV export and row and
+  column virtualization.
+frameworks:
+  react: true
+  vue: true
+  angular: true
+  svelte: true
+  solid: true
+  vanilla: true
+features:
+  accessible: ARIA roles
+  copyPaste: true
+  csvExport: true
+  customEditors: true
+  customFormatters: true
+  draggableRows: false
+  editable: true
+  fillDown: false
+  fillRight: false
+  filtering: true
+  formulas: false
+  freezableCols: true
+  headless: false
+  i18n: false
+  maintained: true
+  mergeCells: false
+  openSource: true
+  pagination: true
+  pdfExport: false
+  pivots: true
+  rangeSelection: true
+  resizableCols: true
+  responsive: false
+  rowGrouping: true
+  rowPinning: false
+  rowSelection: true
+  search: true
+  serverSide: true
+  sorting: true
+  sparklines: true
+  theming: true
+  trees: false
+  typescript: true
+  xlsxExport: false
+  virtualization: true
