@@ -1,0 +1,49 @@
+title: Neo.mjs Grid
+homeUrl: https://neomjs.com
+demoUrl: https://neomjs.com/examples/grid/orderReviewDesk/index.html
+githubRepo: neomjs/neo
+npmPackage: neo.mjs
+license: MIT License
+revenueModel: Free
+description: >
+  The data grid built into the Neo.mjs application engine. Runs inside Neo.mjs
+  apps and includes row virtualization, pinned columns, cell editing, sorting,
+  filtering, record search, tree columns, sparkline columns and CSV export.
+frameworks:
+  vanilla: true
+features:
+  accessible: ARIA grid roles
+  copyPaste: false
+  csvExport: true
+  customEditors: true
+  customFormatters: true
+  draggableRows: false
+  editable: true
+  fillDown: false
+  fillRight: false
+  filtering: true
+  formulas: false
+  freezableCols: true
+  headless: false
+  i18n: true
+  maintained: true
+  mergeCells: false
+  openSource: true
+  pagination: false
+  pdfExport: false
+  pivots: false
+  rangeSelection: false
+  resizableCols: true
+  responsive: false
+  rowGrouping: false
+  rowPinning: false
+  rowSelection: true
+  search: true
+  serverSide: true
+  sorting: true
+  sparklines: true
+  theming: true
+  trees: true
+  typescript: false
+  xlsxExport: false
+  virtualization: true
