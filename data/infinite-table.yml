@@ -1,6 +1,6 @@
 title: Infinite Table
 homeUrl: https://infinite-table.com
-demoUrl: https://infinite-table.com/full-demo
+demoUrl: https://infinite-table.com/demo
 githubRepo: infinite-table/infinite-react
 npmPackage: "@infinite-table/infinite-react"
 license: Commercial License
@@ -11,10 +11,11 @@ description: >
 frameworks:
   react: true
   vue: true
+  angular: true
 features:
   accessible: Keyboard navigation
   copyPaste: false
-  csvExport: false
+  csvExport: true
   customEditors: true
   customFormatters: true
   draggableRows: false
@@ -28,7 +29,7 @@ features:
   i18n: false
   maintained: true
   mergeCells: false
-  openSource: true
+  openSource: false
   pagination: Live/cursor pagination, not page widgets
   pdfExport: false
   pivots: true
@@ -45,5 +46,5 @@ features:
   theming: true
   trees: true
   typescript: true
-  xlsxExport: false
+  xlsxExport: true
   virtualization: true
