@@ -1,0 +1,52 @@
+title: AdaptTable
+homeUrl: https://adapttable.orwamahmoud.com
+demoUrl: https://adapttable.orwamahmoud.com/react/demo/
+githubRepo: orwa-mahmoud/adapttable
+npmPackage: "@adapttable/core"
+license: MIT License
+revenueModel: Free
+description: >
+  Headless TypeScript data grid for React, Angular and Vue, with adapters for
+  27 UI kits such as MUI, Mantine, shadcn and Angular Material. Includes
+  pivots, tree data, a formula engine, editing, virtualization, mobile card
+  layouts, CSV/XLSX/PDF export and RTL.
+frameworks:
+  react: true
+  vue: true
+  angular: true
+features:
+  accessible: true
+  copyPaste: true
+  csvExport: true
+  customEditors: true
+  customFormatters: true
+  draggableRows: true
+  editable: true
+  fillDown: true
+  fillRight: true
+  filtering: true
+  formulas: true
+  freezableCols: true
+  headless: true
+  i18n: true
+  maintained: true
+  mergeCells: true
+  openSource: true
+  pagination: true
+  pdfExport: true
+  pivots: true
+  rangeSelection: true
+  resizableCols: true
+  responsive: true
+  rowGrouping: true
+  rowPinning: true
+  rowSelection: true
+  search: true
+  serverSide: true
+  sorting: true
+  sparklines: true
+  theming: true
+  trees: true
+  typescript: true
+  xlsxExport: true
+  virtualization: true
