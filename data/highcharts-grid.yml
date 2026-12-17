@@ -1,6 +1,6 @@
 title: Highcharts Grid
 homeUrl: https://www.highcharts.com/products/grid/
-demoUrl: https://www.highcharts.com/demo#highcharts-grid-demo-general
+demoUrl: https://www.highcharts.com/demo/grid/general
 githubRepo: highcharts/highcharts
 npmPackage: "@highcharts/grid-lite"
 license: Commercial and Custom License

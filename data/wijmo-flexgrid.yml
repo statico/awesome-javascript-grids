@@ -1,6 +1,6 @@
 title: Wijmo FlexGrid
-homeUrl: https://www.grapecity.com/wijmo/flexgrid-javascript-data-grid
-demoUrl: https://www.grapecity.com/wijmo/demos/Grid/Overview/purejs
+homeUrl: https://developer.mescius.com/wijmo/flexgrid-javascript-data-grid
+demoUrl: https://developer.mescius.com/wijmo/demos/Grid/Overview/purejs
 githubRepo:
 npmPackage: "@grapecity/wijmo.all"
 license: Custom License

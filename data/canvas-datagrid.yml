@@ -13,9 +13,9 @@ description: >
 frameworks:
   angular: https://canvas-datagrid.js.org/#more-demos
   jquery: https://canvas-datagrid.js.org/#more-demos
-  react: https://canvas-datagrid.js.org/reactExample.html
+  react: https://canvas-datagrid.js.org/examples/react-demo/
   vanilla: true
-  vue: https://canvas-datagrid.js.org/vueExample.html
+  vue: https://canvas-datagrid.js.org/examples/vue-demo/
 features:
   accessible: true
   copyPaste: true
