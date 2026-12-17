@@ -1,6 +1,6 @@
 title: Univer
 homeUrl: https://univer.ai
-demoUrl: https://docs.univer.ai/en-US/showcase
+demoUrl: https://office.univer.ai/
 githubRepo: dream-num/univer
 npmPackage: "@univerjs/core"
 license: Apache-2.0 License

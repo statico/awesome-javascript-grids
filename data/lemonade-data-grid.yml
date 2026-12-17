@@ -1,6 +1,6 @@
 title: Lemonade Data Grid
-homeUrl: https://lemonadejs.net/components/data-grid
-demoUrl: https://lemonadejs.net/components/data-grid#examples
+homeUrl: https://lemonadejs.com/docs/plugins/data-grid
+demoUrl: https://lemonadejs.com/docs/plugins/data-grid
 githubRepo: lemonadejs/data-grid
 npmPackage: "@lemonadejs/data-grid"
 license: MIT License

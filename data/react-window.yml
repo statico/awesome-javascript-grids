@@ -1,6 +1,6 @@
 title: react-window
 homeUrl: https://github.com/bvaughn/react-window#react-window
-demoUrl: https://react-window.now.sh/
+demoUrl: https://react-window.vercel.app/
 githubRepo: bvaughn/react-window
 npmPackage: react-window
 license: MIT License

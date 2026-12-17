@@ -1,6 +1,6 @@
 title: TanStack Table
 homeUrl: https://tanstack.com/table/latest
-demoUrl: https://tanstack.com/table/latest/docs/framework/react/examples/basic
+demoUrl: https://tanstack.com/table/latest/docs/framework/react/examples/basic-use-table
 githubRepo: TanStack/table
 npmPackage: "@tanstack/react-table"
 license: MIT License
