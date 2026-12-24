@@ -1,3 +1,4 @@
+import { SpriteIcon } from "@/components/SpriteIcon";
 import { Button } from "@/components/ui/button";
 import {
   CardContent,
@@ -13,49 +14,11 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { FeatureName, Features } from "@/lib/features";
-import {
-  FrameworkIcons,
-  FrameworkNames,
-  FrameworkTitles,
-} from "@/lib/frameworks";
+import { FrameworkNames, FrameworkTitles } from "@/lib/frameworks";
 import { FrameworkName, LibraryInfo } from "@/lib/libraries";
 import { sortedFeatureNames } from "@/lib/sorting";
 import { filesize } from "filesize";
-import { memo, JSXElementConstructor, ReactNode } from "react";
-import {
-  FaArrowCircleUp,
-  FaAward,
-  FaCheckCircle,
-  FaDollarSign,
-  FaInfoCircle,
-  FaTimesCircle,
-  FaUsers,
-  FaWrench,
-} from "react-icons/fa";
-import {
-  GoDatabase,
-  GoIssueOpened,
-  GoLaw,
-  GoPackage,
-  GoRepoForked,
-  GoStar,
-} from "react-icons/go";
-import { IoMdDownload } from "react-icons/io";
-
-const IconWithColor = memo(
-  ({
-    icon: Icon,
-    color,
-  }: {
-    icon: JSXElementConstructor<any>;
-    color: string;
-  }) => (
-    <span style={{ color }}>
-      <Icon />
-    </span>
-  ),
-);
-IconWithColor.displayName = "IconWithColor";
+import { memo, ReactNode } from "react";
 
 type FeatureProps = {
   name: FeatureName;
@@ -73,11 +36,11 @@ const Feature = memo(({ name, value }: FeatureProps) => {
         <TooltipTrigger asChild>
           <div className="flex items-center space-x-1.5 cursor-help hover:opacity-75">
             {value === true ? (
-              <IconWithColor icon={FaCheckCircle} color="#48bb78" />
+              <SpriteIcon name="check" color="#48bb78" />
             ) : /premium/i.test(value) ? (
-              <IconWithColor icon={FaArrowCircleUp} color="#4299e1" />
+              <SpriteIcon name="premium" color="#4299e1" />
             ) : (
-              <IconWithColor icon={FaInfoCircle} color="#ed8936" />
+              <SpriteIcon name="info" color="#ed8936" />
             )}
             <span className="text-xs">{title}</span>
           </div>
@@ -92,7 +55,7 @@ const Feature = memo(({ name, value }: FeatureProps) => {
       <Tooltip>
         <TooltipTrigger asChild>
           <div className="flex items-center space-x-1.5 cursor-help hover:opacity-75">
-            <IconWithColor icon={FaTimesCircle} color="#f56565" />
+            <SpriteIcon name="times" color="#f56565" />
             <span className="text-xs">{`Not ${title}`}</span>
           </div>
         </TooltipTrigger>
@@ -127,7 +90,6 @@ const FrameworkList = memo(({ info }: FrameworkListProps) => {
         const title = isThirdParty
           ? `Go to the separate solution for ${FrameworkTitles[name]}`
           : `Built-in support for ${FrameworkTitles[name]}`;
-        const Icon = FrameworkIcons[name];
         return (
           <Tooltip key={name}>
             <TooltipTrigger asChild>
@@ -137,7 +99,7 @@ const FrameworkList = memo(({ info }: FrameworkListProps) => {
                 title={title}
                 aria-label={title}
               >
-                <Icon />
+                <SpriteIcon name={name} />
                 <div
                   className={`absolute -top-1 -right-1 w-3 h-3 border-2 border-white dark:border-gray-700 rounded-full ${
                     isThirdParty ? "bg-yellow-500" : "bg-green-400"
@@ -216,13 +178,15 @@ const Card = memo(({ info }: CardProps) => {
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle>
-            <a
-              href={info.homeUrl ?? undefined}
-              id={id}
-              className="hover:underline"
-            >
-              {info.title}
-            </a>
+            <h3>
+              <a
+                href={info.homeUrl ?? undefined}
+                id={id}
+                className="hover:underline"
+              >
+                {info.title}
+              </a>
+            </h3>
           </CardTitle>
           <FrameworkList info={info} />
         </div>
@@ -232,58 +196,58 @@ const Card = memo(({ info }: CardProps) => {
       <CardContent className="flex-grow space-y-4">
         <div className="grid grid-cols-3 gap-x-12 gap-y-1 text-sm">
           <Metric
-            icon={<GoStar />}
+            icon={<SpriteIcon name="star" />}
             value={gh?.stars}
             title={"%s stars on GitHub"}
             href={gh?.url}
           />
           <Metric
-            icon={<IoMdDownload />}
+            icon={<SpriteIcon name="download" />}
             value={info.npm?.downloads}
             title={"%s downloads on NPM in the last week"}
             href={info.npm?.url}
           />
           <Metric
-            icon={<GoRepoForked />}
+            icon={<SpriteIcon name="fork" />}
             value={gh?.forks}
             title={"%s forks on GitHub"}
             href={gh?.url}
           />
           <Metric
-            icon={<FaAward />}
+            icon={<SpriteIcon name="award" />}
             value={info.npms?.quality}
             formatter={(n: number) => `${n}%`}
             title={"Quality score: %s"}
             href={info.npms?.qualityUrl}
           />
           <Metric
-            icon={<GoPackage />}
+            icon={<SpriteIcon name="package" />}
             value={info.packagephobia?.installSize}
             formatter={(n: number) => (n >= 0 ? filesize(n) : "?? KB")}
             title={"Package install size is %s"}
             href={info.packagephobia?.url}
           />
           <Metric
-            icon={<FaUsers />}
+            icon={<SpriteIcon name="users" />}
             value={gh?.contributors}
             title={"%s contributors on GitHub"}
             href={gh?.url}
           />
           <Metric
-            icon={<GoIssueOpened />}
+            icon={<SpriteIcon name="issue" />}
             value={gh?.openIssues}
             title={"%s open issues on GitHub"}
             href={gh?.url + "/issues"}
           />
           <Metric
-            icon={<FaWrench />}
+            icon={<SpriteIcon name="wrench" />}
             value={info.npms?.maintenance}
             formatter={(n: number) => `${n}%`}
             title={"Maintenance score: %s"}
             href={info.npms?.qualityUrl}
           />
           <Metric
-            icon={<GoDatabase />}
+            icon={<SpriteIcon name="database" />}
             value={info.npms?.dependencies}
             title={"%s dependencies"}
             href={info.npms?.dependenciesUrl}
@@ -298,11 +262,11 @@ const Card = memo(({ info }: CardProps) => {
 
         <div className="text-sm space-y-1">
           <div className="flex items-center space-x-2">
-            <GoLaw />
+            <SpriteIcon name="law" />
             <span>{info.license}</span>
           </div>
           <div className="flex items-center space-x-2">
-            <FaDollarSign />
+            <SpriteIcon name="dollar" />
             <span>{info.revenueModel}</span>
           </div>
         </div>

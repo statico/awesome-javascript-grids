@@ -1,14 +1,12 @@
 import React from "react";
 import { getLibraries } from "@/lib/libraries";
-import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import PageNav from "@/components/PageNav";
+import { pageMetadata, Pages } from "@/lib/site";
 
 export const maxDuration = 60;
 
-export const metadata: Metadata = {
-  title: "All Libraries - Awesome JavaScript Grids",
-  description:
-    "Complete list of JavaScript spreadsheet and data grid libraries",
-};
+export const metadata = pageMetadata(Pages.list);
 
 const LinkTo = ({ href }: { href?: string | null }) =>
   href ? (
@@ -24,7 +22,10 @@ export default async function ListPage() {
 
   return (
     <div className="max-w-full mx-auto p-6">
+      <JsonLd page={Pages.list} ts={new Date().toISOString()} />
+      <PageNav />
       <h1 className="text-3xl font-bold mb-6">All Libraries</h1>
+      <h2 className="text-xl font-bold mb-4">Links</h2>
       <div className="overflow-x-auto">
         <table className="min-w-full bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600">
           <thead className="bg-gray-50 dark:bg-gray-700">
@@ -84,6 +85,21 @@ export default async function ListPage() {
           </tbody>
         </table>
       </div>
+      <h2 className="text-xl font-bold mt-8 mb-4">About this list</h2>
+      <p>
+        To compare features, licenses, and popularity, use the{" "}
+        <a href="/" className="text-blue-600 hover:underline">
+          searchable list
+        </a>
+        . To add or correct a library, see the{" "}
+        <a
+          href="https://github.com/statico/awesome-javascript-grids#contributing"
+          className="text-blue-600 hover:underline"
+        >
+          contributing guide
+        </a>
+        .
+      </p>
     </div>
   );
 }

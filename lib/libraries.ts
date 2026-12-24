@@ -109,17 +109,21 @@ export type LibraryInfo = z.infer<typeof LibraryInfo>;
 
 const allowedFeatures = new Set(Object.keys(Features));
 
-// Deduplicate concurrent calls (/ and /list pages generate simultaneously during build)
-let _librariesPromise: Promise<LibraryInfo[]> | null = null;
+// Deduplicate concurrent calls (pages and Markdown routes generate simultaneously
+// during build). This is on globalThis because pages and route handlers are
+// bundled separately, so each would otherwise have its own copy.
+const shared = globalThis as {
+  _librariesPromise?: Promise<LibraryInfo[]> | null;
+};
 
 export const getLibraries = async (): Promise<LibraryInfo[]> => {
-  if (!_librariesPromise) {
-    _librariesPromise = _getLibrariesImpl().catch((err) => {
-      _librariesPromise = null;
+  if (!shared._librariesPromise) {
+    shared._librariesPromise = _getLibrariesImpl().catch((err) => {
+      shared._librariesPromise = null;
       throw err;
     });
   }
-  return _librariesPromise;
+  return shared._librariesPromise;
 };
 
 const _getLibrariesImpl = async (): Promise<LibraryInfo[]> => {
