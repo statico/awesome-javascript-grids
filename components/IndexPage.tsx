@@ -2,6 +2,7 @@
 
 import Card from "@/components/Card";
 import FilterBar from "@/components/FilterBar";
+import { IconSprite } from "@/components/SpriteIcon";
 import { ModeToggle } from "@/components/mode-toggle";
 import TableView from "@/components/TableView";
 import { LibraryInfo } from "@/lib/libraries";
@@ -21,6 +22,7 @@ export default function IndexPage({ items, ts }: IndexPageProps) {
 
   return (
     <div>
+      <IconSprite />
       <header
         className="text-white p-8 text-center relative bg-slate-600 dark:bg-slate-800 transition-colors duration-200"
         style={{
@@ -105,6 +107,16 @@ export default function IndexPage({ items, ts }: IndexPageProps) {
         <div>
           <a href="/list" className="hover:underline">
             View data as table
+          </a>
+        </div>
+        <div>
+          <a href="/glossary" className="hover:underline">
+            Glossary of features and metrics
+          </a>
+        </div>
+        <div>
+          <a href="/llms.txt" className="hover:underline">
+            Markdown for AI agents (llms.txt)
           </a>
         </div>
       </footer>

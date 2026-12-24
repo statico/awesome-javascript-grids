@@ -4,13 +4,11 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/theme-provider";
+import { Pages, SITE_URL } from "@/lib/site";
 
 const name = "Awesome JavaScript Grids";
-const title =
-  "Awesome JavaScript Grids - Spreadsheet and data grid libraries for JavaScript";
-const description =
-  "A searchable list of popular spreadsheets and data grid libraries for JavaScript and TypeScript with framework (React, Vue, Angular, Svelte, Ember, jQuery, Vanilla JS), popularity, and feature information.";
-const url = "https://jsgrids.statico.io";
+const { title, description } = Pages.home;
+const url = SITE_URL;
 const image = {
   url: url + "/jsgrids.png",
   width: "1200",
@@ -19,6 +17,7 @@ const image = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(url),
   title,
   description,
   robots: "index,follow",

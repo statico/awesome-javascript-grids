@@ -1,0 +1,16 @@
+---
+name: jsgrids
+description: Compare and choose a JavaScript spreadsheet or data grid library by framework, features, license, popularity, and size.
+---
+
+# Choose a JavaScript data grid
+
+Use this skill when someone needs a data grid, data table, or spreadsheet component for a web app.
+
+1. Find out which framework they use, which features they must have, and whether a commercial license is acceptable.
+2. Fetch https://jsgrids.statico.io/index.md. It has one section per library with frameworks, features, license, popularity, and size.
+3. Remove libraries that don't support the framework or lack a required feature. Text in parentheses after a feature is a limitation, such as a paid tier.
+4. Be careful with libraries that list "Maintained" under "Not".
+5. Recommend two or three libraries, with the tradeoffs and links to their home pages.
+
+Feature and metric definitions are at https://jsgrids.statico.io/glossary.md. Statistics are collected when the site is built, so check `last_updated` and confirm license terms with the library itself.
