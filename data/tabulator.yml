@@ -1,7 +1,7 @@
 title: Tabulator
 homeUrl: http://tabulator.info/
 demoUrl: http://tabulator.info/examples/
-githubRepo: olifolkerd/tabulator
+githubRepo: tabulator-tables/tabulator
 npmPackage: tabulator-tables
 license: MIT License
 revenueModel: Donate via Patreon or PayPal
