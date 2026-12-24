@@ -246,14 +246,18 @@ const _getLibrariesImpl = async (): Promise<LibraryInfo[]> => {
             `GitHub repo ${item.githubRepo} error: ${repo.error}`,
           );
         }
+        // GitHub redirects old names, so keep the library and only warn.
         if (repo.full_name !== item.githubRepo) {
-          throw new Error(
-            `GitHub repo ${item.githubRepo} has moved to ${repo.full_name}`,
+          console.warn(
+            "libraries: GitHub repo %s has moved to %s, please update %s",
+            item.githubRepo,
+            repo.full_name,
+            path,
           );
         }
 
         const pageSize = 100;
-        const url = `https://api.github.com/repos/${item.githubRepo}/contributors?per_page=${pageSize}`;
+        const url = `https://api.github.com/repos/${repo.full_name}/contributors?per_page=${pageSize}`;
         const res1 = await fetcher(url);
         const data2: any = res1.data;
         let contributors;
