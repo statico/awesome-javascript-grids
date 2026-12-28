@@ -1,0 +1,381 @@
+import { type FeatureName, FeatureNames, Features } from "./features.ts";
+import { count, filesize } from "./format.ts";
+import { FrameworkNames, FrameworkTitles } from "./frameworks.ts";
+import { html, raw } from "./html.ts";
+import { icon, type IconName, iconSprite } from "./icons.ts";
+import type { Library } from "./libraries.ts";
+import { isPremium, sortedFeatureNames, SortOptions } from "./sorting.ts";
+
+//
+// The home page. client.ts gives it life:
+//
+// - A button with a name and a value sets that filter.
+// - data-tip marks an element with a tooltip. The text is the value of
+//   data-tip, or the description of the feature, or the aria-label.
+//
+
+const REPO_URL = "https://github.com/statico/awesome-javascript-grids";
+
+/** The libraries must be in the default sort order. */
+export const homePage = (libraries: Library[], now: Date) =>
+  html`${iconSprite}
+    <header class="hero">
+      <button
+        class="button icon-button theme-toggle"
+        id="theme"
+        type="button"
+        aria-label="Toggle theme"
+      >
+        ${icon("moon")}${icon("sun")}
+      </button>
+      ${githubCorner}
+      <h1>Awesome JavaScript Grids</h1>
+      <h2>A Curated List of JavaScript Spreadsheet and Data Grid Libraries</h2>
+      <p>
+        Last Update: ${formatDate(now)} -
+        <a href="${REPO_URL}#contributing"
+          >Contributions welcome! ${icon("external")}</a
+        >
+      </p>
+    </header>
+    <div class="content">
+      ${filterBar(libraries)}
+      <main>
+        <div class="cards" id="cards">${libraries.map(card)}</div>
+        <div class="table-scroll" id="table" hidden>${table(libraries)}</div>
+      </main>
+    </div>
+    <footer class="footer">
+      ${footerLinks.map(([href, text]) => html`<div><a href="${href}">${text}</a></div> `)}
+    </footer>
+    <div class="tooltip" id="tooltip" role="tooltip" popover="manual">
+      <p class="tooltip-title"></p>
+      <p></p>
+    </div>`;
+
+const footerLinks = [
+  [REPO_URL, "Help improve this list on GitHub"],
+  ["https://bun.com/", "Built with Bun"],
+  ["https://vercel.com", "Hosted on Vercel"],
+  ["http://www.heropatterns.com", "Background from Hero Patterns"],
+  ["https://packagephobia.com/", "Package sizes from Package Phobia"],
+  ["/list", "View data as table"],
+  ["/glossary", "Glossary of features and metrics"],
+  ["/llms.txt", "Markdown for AI agents (llms.txt)"],
+];
+
+// From https://github.com/tholman/github-corners (MIT).
+const githubCorner = raw(
+  `<a class="github-corner" href="${REPO_URL}" aria-label="Open GitHub project"><svg width="80" height="80" viewBox="0 0 250 250"><path fill="#fff" d="M0 0l115 115h15l12 27 108 108V0z"/><path class="octo-arm" d="M128 109c-15-9-9-19-9-19 3-7 2-11 2-11-1-7 3-2 3-2 4 5 2 11 2 11-3 10 5 15 9 16"/><path d="M115 115s4 2 5 0l14-14c3-2 6-3 8-3-8-11-15-24 2-41 5-5 10-7 16-7 1-2 3-7 12-11 0 0 5 3 7 16 4 2 8 5 12 9s7 8 9 12c14 3 17 7 17 7-4 8-9 11-11 11 0 6-2 11-7 16-16 16-30 10-41 2 0 3-1 7-5 11l-12 11c-1 1 1 5 1 5z"/></svg></a>`,
+);
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+
+//
+// Filter bar
+//
+
+const filterBar = (libraries: Library[]) => {
+  const licenses = new Set(libraries.map(({ license }) => license));
+  return html`<nav class="filters">
+    <div class="frameworks">
+      ${shortAndLong("Show:", "Frameworks:")}${FrameworkNames.map(
+        (name) =>
+          html`<button
+            class="button icon-button"
+            type="button"
+            name="framework"
+            value="${name}"
+            aria-pressed="false"
+            aria-label="${FrameworkTitles[name]}"
+            data-tip
+          >
+            ${icon(name)}
+          </button>`,
+      )}
+    </div>
+    <div class="line-break"></div>
+    <div class="pickers">
+      ${picker("features", "Features", "Any Feature", featureOptions)}
+      ${picker("license", "License", "Any License", [
+        option("license", "", "Any", undefined, true),
+        ...[...licenses]
+          .sort()
+          .map((name) => name && option("license", name, name)),
+      ])}
+      ${picker(
+        "sort",
+        "Sort",
+        `Sort by ${SortOptions[0].title}`,
+        SortOptions.map(({ key, title, description }, i) =>
+          option("sort", key, title, description, i === 0),
+        ),
+      )}
+      <div class="views">
+        ${viewButton("cards", "Cards view", true)}${viewButton("table", "Table view", false)}
+      </div>
+    </div>
+    <span class="results" role="status">${libraries.length} results</span>
+  </nav>`;
+};
+
+const shortAndLong = (short: string, long: string) =>
+  html`<span class="short">${short}</span><span class="long">${long}</span>`;
+
+const picker = (
+  id: string,
+  short: string,
+  long: string,
+  content: Parameters<typeof html>[1],
+) =>
+  html`<button
+      class="button outline picker"
+      type="button"
+      popovertarget="${id}-menu"
+    >
+      <span id="${id}-label">${shortAndLong(short, long)}</span
+      >${icon("chevron")}
+    </button>
+    <div
+      class="menu ${id}-menu"
+      id="${id}-menu"
+      role="dialog"
+      aria-label="${short}"
+      popover
+    >
+      ${content}
+    </div>`;
+
+const option = (
+  name: string,
+  value: string,
+  title: string,
+  description?: string,
+  pressed = false,
+) =>
+  html`<button
+    class="option"
+    type="button"
+    name="${name}"
+    value="${value}"
+    aria-pressed="${String(pressed)}"
+    ${pressed && raw(" autofocus")}
+  >
+    ${icon("tick")}<span
+      >${title}${description && html`<small>${description}</small>`}</span
+    >
+  </button>`;
+
+const featureOptions = html`<p>Choose one or more:</p>
+  <div class="feature-options">
+    ${FeatureNames.map(
+      (name, i) =>
+        html`<label
+          ><input
+            type="checkbox"
+            name="feature"
+            value="${name}"
+            autocomplete="off"
+            ${i === 0 && raw(" autofocus")}
+          />${Features[name].title}</label
+        >`,
+    )}
+  </div>
+  <button class="button secondary" id="reset" type="button" disabled>
+    Reset
+  </button>`;
+
+const viewButton = (
+  value: "cards" | "table",
+  label: string,
+  pressed: boolean,
+) =>
+  html`<button
+    class="button icon-button"
+    type="button"
+    name="view"
+    value="${value}"
+    aria-pressed="${String(pressed)}"
+    aria-label="${label}"
+    data-tip
+  >
+    ${icon(value)}
+  </button>`;
+
+//
+// Cards
+//
+
+type Metric = { value?: string | false; href?: string };
+
+const metricsOf = ({ github, npm, packagephobia, npms }: Library) =>
+  ({
+    stars: { value: github && count(github.stars), href: github?.url },
+    downloads: { value: npm && count(npm.downloads), href: npm?.url },
+    forks: { value: github && count(github.forks), href: github?.url },
+    quality: { value: npms && `${npms.quality}%`, href: npms?.qualityUrl },
+    size: {
+      value: packagephobia && formatSize(packagephobia.installSize),
+      href: packagephobia?.url,
+    },
+    contributors: {
+      value: github?.contributors !== undefined && count(github.contributors),
+      href: github?.url,
+    },
+    issues: {
+      value: github && count(github.openIssues),
+      href: github && `${github.url}/issues`,
+    },
+    maintenance: {
+      value: npms && `${npms.maintenance}%`,
+      href: npms?.qualityUrl,
+    },
+    dependencies: {
+      value: npms && count(npms.dependencies),
+      href: npms?.dependenciesUrl,
+    },
+  }) satisfies Record<string, Metric>;
+
+const formatSize = (bytes: number | null) =>
+  bytes === null ? "?? KB" : filesize(bytes);
+
+const card = (library: Library) => {
+  const { title, homeUrl, demoUrl, github, githubRepo, npm } = library;
+  const m = metricsOf(library);
+  const frameworks = FrameworkNames.filter((name) => library.frameworks[name]);
+  const sourceUrl =
+    github?.url ?? (githubRepo && `https://github.com/${githubRepo}`);
+  return html`<article class="card" data-frameworks="${frameworks.join(" ")}" data-license="${library.license}" data-stars="${github?.stars ?? 0}" data-downloads="${npm?.downloads ?? 0}">
+<div class="card-title"><h3><a${href(homeUrl)} id="card-${library.id}">${title}</a></h3>
+<div class="card-frameworks">${frameworks.map((name) => {
+    const url = library.frameworks[name];
+    const isThirdParty = typeof url === "string";
+    const label = isThirdParty
+      ? `Go to the separate solution for ${FrameworkTitles[name]}`
+      : `Built-in support for ${FrameworkTitles[name]}`;
+    return html`<a${href(isThirdParty ? url : homeUrl)}${isThirdParty && raw(' class="third-party"')} aria-label="${label}" data-tip>${icon(name)}</a>`;
+  })}</div></div>
+<p class="card-description">${library.description}</p>
+<div class="metrics">
+${metric("star", m.stars, "%s stars on GitHub")}
+${metric("download", m.downloads, "%s downloads on NPM in the last week")}
+${metric("fork", m.forks, "%s forks on GitHub")}
+${metric("award", m.quality, "Quality score: %s")}
+${metric("package", m.size, "Package install size is %s")}
+${metric("users", m.contributors, "%s contributors on GitHub")}
+${metric("issue", m.issues, "%s open issues on GitHub")}
+${metric("wrench", m.maintenance, "Maintenance score: %s")}
+${metric("database", m.dependencies, "%s dependencies")}
+</div>
+<ul class="features">${sortedFeatureNames(library.features).map((name) =>
+    feature(name, library.features[name]),
+  )}</ul>
+<div class="terms"><div>${icon("law")}<span>${library.license}</span></div><div>${icon("dollar")}<span>${library.revenueModel}</span></div></div>
+<div class="card-links">${linkButton(demoUrl, "Demo")}${linkButton(sourceUrl, "Source")}${linkButton(homeUrl, "Home")}</div>
+</article>
+`;
+};
+
+const href = (url: string | null) => url && html` href="${url}"`;
+
+const linkButton = (url: string | null, text: string) =>
+  url && html`<a class="button outline" href="${url}">${text}</a>`;
+
+const metric = (name: IconName, { value, href }: Metric, title: string) => {
+  const label = title.replace("%s", value || "unknown");
+  const content = html`${icon(name)}<span>${value || "n/a"}</span>`;
+  return value && href
+    ? html`<a href="${href}" aria-label="${label}" data-tip>${content}</a>`
+    : html`<span role="img" aria-label="${label}" data-tip>${content}</span>`;
+};
+
+const feature = (name: FeatureName, value?: boolean | string) => {
+  const mark = markOf(name, value);
+  return (
+    mark &&
+    html`<li data-feature="${name}" data-tip="${mark.note}">
+      ${icon(mark.icon, mark.icon)}<span
+        >${!value && "Not "}${Features[name].title}</span
+      >
+    </li>`
+  );
+};
+
+/** How to show whether a library has a feature, or null for not at all. */
+const markOf = (name: FeatureName, value?: boolean | string) => {
+  if (value === true) return { icon: "check", label: "Yes" } as const;
+  if (value) {
+    const icon = isPremium(value) ? "premium" : "info";
+    return { icon, label: value, note: value } as const;
+  }
+  return Features[name].important
+    ? ({ icon: "times", label: "No" } as const)
+    : null;
+};
+
+//
+// Table. The rows are in the same order as the cards.
+//
+
+const table = (libraries: Library[]) =>
+  html`<table class="grid">
+    <thead>
+      <tr>
+        <th>Library</th>
+        ${metricHeading("star", "Stars", "GitHub Stars")}
+        ${metricHeading("download", "Downloads", "NPM Downloads (weekly)")}
+        ${metricHeading("package", "Size", "Package Install Size")}
+        ${metricHeading("fork", "Forks", "GitHub Forks")}
+        ${metricHeading("issue", "Issues", "Open GitHub Issues")}
+        ${FeatureNames.map(
+          (name) =>
+            html`<th class="feature">
+              <div data-feature="${name}" data-tip>
+                <span class="wide">${Features[name].title}</span
+                ><span class="narrow">${Features[name].abbreviation}</span>
+              </div>
+            </th>`,
+        )}
+      </tr>
+    </thead>
+    <tbody>
+      ${libraries.map(row)}
+    </tbody>
+  </table>`;
+
+const metricHeading = (name: IconName, title: string, tip: string) =>
+  html`<th class="metric">
+    <div data-tip="${tip}" aria-label="${title}" role="img">
+      ${icon(name, "narrow")}<span class="wide">${title}</span>
+    </div>
+  </th>`;
+
+const row = (library: Library) => {
+  const { stars, downloads, size, forks, issues } = metricsOf(library);
+  return html`<tr><th scope="row"><a${href(library.homeUrl)}>${library.title}</a></th>${[
+    stars,
+    downloads,
+    size,
+    forks,
+    issues,
+  ].map(
+    ({ value, href }) =>
+      html`<td>${value ? html`<a href="${href}">${value}</a>` : "n/a"}</td>`,
+  )}${FeatureNames.map((name) => {
+    const mark = markOf(name, library.features[name]);
+    return mark
+      ? html`<td data-tip="${mark.note}">
+          <svg class="icon ${mark.icon}" role="img" aria-label="${mark.label}">
+            <use href="#i-${mark.icon}" />
+          </svg>
+        </td>`
+      : raw("<td></td>");
+  })}</tr>
+`;
+};

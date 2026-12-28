@@ -1,117 +1,202 @@
-import { filesize } from "filesize";
-import { FeatureName, Features } from "./features";
-import { FrameworkNames, FrameworkTitles } from "./frameworks";
-import { LibraryInfo } from "./libraries";
-import { sortedFeatureNames } from "./sorting";
-import { Page, SITE_URL } from "./site";
+import { join } from "node:path";
+import { Features } from "./features.ts";
+import { count, filesize } from "./format.ts";
+import { FrameworkNames, FrameworkTitles } from "./frameworks.ts";
+import { FeatureTerms, MetricTerms } from "./glossary.ts";
+import type { Library } from "./libraries.ts";
+import { type Page, Pages, SITE_URL } from "./site.ts";
+import { sortedFeatureNames, SortOptions } from "./sorting.ts";
 
 // Bump when the structure of the Markdown pages changes.
 const DOC_VERSION = "1.0.0";
 
-export const markdownResponse = (page: Page, body: string): Response => {
+const SKILL_PATH = "/.well-known/agent-skills/jsgrids/SKILL.md";
+
+/** Everything for machines: Markdown pages, the sitemap, and the skill index. */
+export const renderMachineFiles = async (
+  libraries: Library[],
+  now: Date,
+): Promise<Record<string, string>> => ({
+  "index.md": page(Pages.home, now, home(libraries)),
+  "list.md": page(Pages.list, now, list(libraries)),
+  "glossary.md": page(Pages.glossary, now, glossary()),
+  "sitemap.xml": sitemap(now),
+  ".well-known/agent-skills/index.json": await skillIndex(),
+});
+
+const page = (page: Page, now: Date, body: string) =>
   // JSON strings are valid YAML strings.
-  const text = `---
+  `---
 title: ${JSON.stringify(page.title)}
 description: ${JSON.stringify(page.description)}
 doc_version: ${JSON.stringify(DOC_VERSION)}
-last_updated: ${JSON.stringify(new Date().toISOString().slice(0, 10))}
+last_updated: ${JSON.stringify(now.toISOString().slice(0, 10))}
 ---
 
-${body.trim()}
+${body}
 
 ## Sitemap
 
 See [all pages](/sitemap.md), including the [glossary](/glossary.md) of features and metrics.
 `;
-  return new Response(text, {
-    headers: {
-      "Content-Type": "text/markdown; charset=utf-8",
-      Link: `<${SITE_URL}${page.path}>; rel="canonical"`,
-      Vary: "Accept",
-    },
+
+const home = (libraries: Library[]) => `# Awesome JavaScript Grids
+
+A curated list of ${libraries.length} JavaScript spreadsheet and data grid libraries, sorted by popularity (GitHub stars plus weekly NPM downloads). "Not" lists the important features that a library lacks. For links only, see the [compact list](/list.md).
+
+## Libraries
+
+${libraries.toSorted(SortOptions[0].fn).map(libraryToMarkdown).join("\n\n")}`;
+
+const list = (libraries: Library[]) => {
+  const header = [
+    "Name",
+    "ID",
+    "Source",
+    "Home",
+    "Demo",
+    "NPM",
+    "Package Phobia",
+  ];
+  const rows = libraries.map((library) => [
+    library.title,
+    library.id,
+    link("Source", library.github?.url),
+    link("Home", library.homeUrl),
+    link("Demo", library.demoUrl),
+    link("NPM", library.npm?.url),
+    link("Package Phobia", library.packagephobia?.url),
+  ]);
+  return `# All Libraries
+
+For features, licenses, and popularity, see the [full comparison](/index.md).
+
+${[header, header.map(() => "---"), ...rows].map(tableRow).join("\n")}`;
+};
+
+const glossary = () => {
+  const toList = (terms: typeof FeatureTerms) =>
+    terms.map((t) => `- **${t.title}**: ${t.description}`).join("\n");
+  return `# Glossary
+
+${Pages.glossary.description}
+
+## Features
+
+${toList(FeatureTerms)}
+
+## Metrics
+
+${toList(MetricTerms)}`;
+};
+
+// Statistics are refreshed on every build, so every page changes.
+const sitemap = (now: Date) => `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${Object.values(Pages)
+  .map(
+    ({ path }) => `<url>
+<loc>${SITE_URL}${path}</loc>
+<lastmod>${now.toISOString()}</lastmod>
+</url>`,
+  )
+  .join("\n")}
+</urlset>
+`;
+
+// Generated, rather than a file in public/, so the digest always matches.
+const skillIndex = async () => {
+  const skill = Bun.file(join(import.meta.dir, "../public", SKILL_PATH));
+  const digest = new Bun.CryptoHasher("sha256")
+    .update(await skill.bytes())
+    .digest("hex");
+  return JSON.stringify({
+    $schema: "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+    skills: [
+      {
+        name: "jsgrids",
+        type: "skill-md",
+        description:
+          "Compare and choose a JavaScript spreadsheet or data grid library by framework, features, license, popularity, and size.",
+        url: SITE_URL + SKILL_PATH,
+        digest: `sha256:${digest}`,
+      },
+    ],
   });
 };
 
-export const link = (title: string, url?: string | null) =>
+type Cell = string | null | undefined | false;
+
+const link = (title: string, url?: string | null) =>
   url ? `[${title}](${url})` : null;
 
-export const tableRow = (cells: (string | null)[]) =>
-  `| ${cells.map((c) => (c ?? "").replace(/\|/g, "\\|")).join(" | ")} |`;
+const tableRow = (cells: Cell[]) =>
+  `| ${cells.map((c) => (c || "").replace(/\|/g, "\\|")).join(" | ")} |`;
 
-const joined = (parts: (string | null | undefined | false)[], sep = ", ") =>
-  parts.filter(Boolean).join(sep);
+const joined = (parts: Cell[], separator = ", ") =>
+  parts.filter(Boolean).join(separator);
 
-const count = (n: number | undefined, unit: string) =>
-  n === undefined ? null : `${n.toLocaleString("en-US")} ${unit}`;
+const amount = (n: number | undefined, unit: string) =>
+  n === undefined ? null : `${count(n)} ${unit}`;
 
-export const libraryToMarkdown = (info: LibraryInfo): string => {
-  const { github, npm, npms, packagephobia } = info;
-  const installSize = packagephobia?.installSize ?? -1;
+const libraryToMarkdown = (library: Library): string => {
+  const { github, npm, npms, packagephobia } = library;
+  const installSize = packagephobia?.installSize ?? null;
 
-  const frameworks = FrameworkNames.flatMap((name) => {
-    const value = info.frameworks[name];
-    if (!value) return [];
+  const frameworks = FrameworkNames.map((name) => {
+    const value = library.frameworks[name];
     const title = FrameworkTitles[name];
     return typeof value === "string"
       ? `${title} ([separate project](${value}))`
-      : title;
+      : value && title;
   });
 
-  const names = sortedFeatureNames(info.features);
-  const features = names.flatMap((name: FeatureName) => {
-    const value = info.features[name];
-    if (!value) return [];
+  const names = sortedFeatureNames(library.features);
+  const features = names.map((name) => {
+    const value = library.features[name];
     const { title } = Features[name];
-    return typeof value === "string" ? `${title} (${value})` : title;
+    return typeof value === "string" && value
+      ? `${title} (${value})`
+      : value && title;
   });
-  const missing = names
-    .filter((name) => !info.features[name] && Features[name].important)
-    .map((name) => Features[name].title);
+  const missing = names.map(
+    (name) =>
+      !library.features[name] &&
+      Features[name].important &&
+      Features[name].title,
+  );
 
-  const fields: [string, string][] = [
-    [
-      "Links",
-      joined([
-        link("Home", info.homeUrl),
-        link("Demo", info.demoUrl),
-        link("Source", github?.url),
-        link("NPM", npm?.url),
-      ]),
-    ],
-    ["Frameworks", joined(frameworks)],
-    ["License", joined([info.license, info.revenueModel], "; ")],
-    [
-      "GitHub",
-      joined([
-        count(github?.stars, "stars"),
-        count(github?.forks, "forks"),
-        count(github?.openIssues, "open issues"),
-        count(github?.contributors, "contributors"),
-      ]),
-    ],
-    [
-      "NPM",
-      joined([
-        count(npm?.downloads, "weekly downloads"),
-        installSize >= 0 && `${filesize(installSize)} install size`,
-        count(npms?.dependencies, "dependencies"),
-        npms && `${npms.quality}% quality`,
-        npms && `${npms.maintenance}% maintenance`,
-      ]),
-    ],
-    ["Features", joined(features)],
-    ["Not", joined(missing)],
-  ];
+  const fields = {
+    Links: joined([
+      link("Home", library.homeUrl),
+      link("Demo", library.demoUrl),
+      link("Source", github?.url),
+      link("NPM", npm?.url),
+    ]),
+    Frameworks: joined(frameworks),
+    License: joined([library.license, library.revenueModel], "; "),
+    GitHub: joined([
+      amount(github?.stars, "stars"),
+      amount(github?.forks, "forks"),
+      amount(github?.openIssues, "open issues"),
+      amount(github?.contributors, "contributors"),
+    ]),
+    NPM: joined([
+      amount(npm?.downloads, "weekly downloads"),
+      installSize !== null && `${filesize(installSize)} install size`,
+      amount(npms?.dependencies, "dependencies"),
+      npms && `${npms.quality}% quality`,
+      npms && `${npms.maintenance}% maintenance`,
+    ]),
+    Features: joined(features),
+    Not: joined(missing),
+  };
 
+  const lines = Object.entries(fields)
+    .filter(([, value]) => value)
+    .map(([name, value]) => `- ${name}: ${value}`);
   return joined(
-    [
-      `### ${info.title}`,
-      info.description,
-      fields
-        .filter(([, value]) => value)
-        .map(([name, value]) => `- ${name}: ${value}`)
-        .join("\n"),
-    ],
+    [`### ${library.title}`, library.description, lines.join("\n")],
     "\n\n",
   );
 };

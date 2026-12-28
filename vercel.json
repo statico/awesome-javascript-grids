@@ -1,6 +1,58 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "git": {
-    "deploymentEnabled": false
-  }
+  "git": { "deploymentEnabled": false },
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "bunx bun@1.4.4 build.ts",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "routes": [
+    {
+      "src": "/",
+      "has": [
+        { "type": "header", "key": "accept", "value": ".*text/markdown.*" }
+      ],
+      "dest": "/index.md",
+      "headers": {
+        "Content-Type": "text/markdown; charset=utf-8",
+        "Link": "<https://jsgrids.statico.io/>; rel=\"canonical\"",
+        "Vary": "Accept"
+      }
+    },
+    {
+      "src": "/(list|glossary)",
+      "has": [
+        { "type": "header", "key": "accept", "value": ".*text/markdown.*" }
+      ],
+      "dest": "/$1.md",
+      "headers": {
+        "Content-Type": "text/markdown; charset=utf-8",
+        "Link": "<https://jsgrids.statico.io/$1>; rel=\"canonical\"",
+        "Vary": "Accept"
+      }
+    },
+    {
+      "src": "/(list|glossary)?",
+      "headers": { "Vary": "Accept" },
+      "continue": true
+    },
+    {
+      "src": "/.*\\.md",
+      "headers": { "Content-Type": "text/markdown; charset=utf-8" },
+      "continue": true
+    },
+    {
+      "src": "/index\\.md",
+      "headers": { "Link": "<https://jsgrids.statico.io/>; rel=\"canonical\"" },
+      "continue": true
+    },
+    {
+      "src": "/(list|glossary)\\.md",
+      "headers": {
+        "Link": "<https://jsgrids.statico.io/$1>; rel=\"canonical\""
+      },
+      "continue": true
+    }
+  ]
 }

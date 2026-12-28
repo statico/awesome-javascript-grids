@@ -1,4 +1,4 @@
-import { FeatureNames, Features } from "./features";
+import { FeatureNames, Features } from "./features.ts";
 
 type Term = { title: string; description: string };
 

@@ -1,11 +1,12 @@
-title: DHTMLX Pivot
-homeUrl: https://dhtmlx.com/docs/products/dhtmlxPivot/
-demoUrl: https://dhtmlx.com/docs/products/dhtmlxPivot/
+title: DHTMLX Spreadsheet
+homeUrl: https://dhtmlx.com/docs/products/dhtmlxSpreadsheet/
+demoUrl: https://dhtmlx.com/docs/products/dhtmlxSpreadsheet/
 githubRepo: null
 npmPackage: null
 license: Commercial License
 revenueModel: Commercial
-description: JavaScript pivot table component that enables interactive data analysis in web apps. With drag-and-drop configuration, dynamic filtering, and aggregation, it's ideal for building responsive dashboards, analytics tools, and business intelligence platforms.
+description: JavaScript Spreadsheet component that brings Excel-like functionality to web apps with formulas, formatting, range selection, and data import/export. It's lightweight, customizable, and designed to handle large datasets smoothly.
+
 frameworks:
   react: true
   svelte: true
@@ -19,12 +20,12 @@ features:
   accessible: true
   copyPaste: true
   csvExport: true
-  customEditors: false
+  customEditors: true
   customFormatters: true
   draggableRows: false
   editable: true
-  fillDown: false
-  fillRight: false
+  fillDown: true
+  fillRight: true
   filtering: true
   formulas: true
   freezableCols: true
@@ -35,16 +36,16 @@ features:
   openSource: false
   pagination: false
   pdfExport: false
-  pivots: true
+  pivots: false
   rangeSelection: true
   resizableCols: true
   responsive: true
   rowGrouping: true
   rowSelection: true
-  search: false
+  search: true
   serverSide: true
   sorting: true
-  trees: true
+  trees: false
   typescript: true
   xlsxExport: true
   virtualization: true

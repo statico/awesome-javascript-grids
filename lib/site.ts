@@ -1,5 +1,3 @@
-import type { Metadata } from "next";
-
 export const SITE_URL = "https://jsgrids.statico.io";
 
 // Every HTML page, along with the Markdown version served to agents. When
@@ -33,12 +31,3 @@ export const Pages = {
 } as const;
 
 export type Page = (typeof Pages)[keyof typeof Pages];
-
-export const pageMetadata = (page: Page): Metadata => ({
-  title: page.title,
-  description: page.description,
-  alternates: {
-    canonical: page.path,
-    types: { "text/markdown": page.markdownPath },
-  },
-});

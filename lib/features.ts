@@ -166,8 +166,7 @@ export const Features = {
   rowPinning: {
     title: "Row Pinning",
     abbreviation: "Pin",
-    description:
-      "Whether rows be pinned to top or bottom.",
+    description: "Whether rows be pinned to top or bottom.",
     important: false,
   },
   rowSelection: {
@@ -200,14 +199,14 @@ export const Features = {
   sparklines: {
     title: "Sparklines",
     abbreviation: "Spark",
-    description:
-      "Has support for sparklines (miniaturized charts) in cells.",
+    description: "Has support for sparklines (miniaturized charts) in cells.",
     important: false,
   },
   theming: {
     title: "Theming",
     abbreviation: "Theme",
-    description: "Has built-in support for custom theming and style customization.",
+    description:
+      "Has built-in support for custom theming and style customization.",
     important: false,
   },
   trees: {
@@ -241,6 +240,4 @@ export const Features = {
 
 export type FeatureName = keyof typeof Features;
 
-export const FeatureNames = Object.keys(Features) as FeatureName[];
-FeatureNames.sort();
-  
+export const FeatureNames = (Object.keys(Features) as FeatureName[]).sort();

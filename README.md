@@ -16,6 +16,7 @@
 
 - [Libraries](#libraries)
 - [Motivation](#motivation)
+- [Running locally](#running-locally)
 
 ## Libraries
 
@@ -31,6 +32,8 @@
 - [DataTables](https://www.datatables.net/) - A highly flexible tool, built upon the foundations of progressive enhancement, that adds all of these advanced features to any HTML table.
 - [DevExtreme](https://js.devexpress.com/Overview/DataGrid/) - A JavaScript data grid with server-side filtering, paging, sorting, grouping, and summary computations for large datasets.
 - [DHTMLX Grid](https://dhtmlx.com/docs/products/dhtmlxGrid/) - Professional JavaScript data grid widget by DHTMLX.
+- [DHTMLX Pivot](https://dhtmlx.com/docs/products/dhtmlxPivot/) - A JavaScript pivot table component with drag-and-drop configuration, filtering, and aggregation.
+- [DHTMLX Spreadsheet](https://dhtmlx.com/docs/products/dhtmlxSpreadsheet/) - A JavaScript spreadsheet component with formulas, formatting, range selection, and data import and export.
 - [Dice UI Data Table](https://www.diceui.com/docs/components/data-table) - Extension of the shadcn/ui data table component with advanced filtering, URL state management, server-side support, and more.
 - [Ember Table](https://opensource.addepar.com/ember-table) - An addon to support large data set and a number of features around table.
 - [FancyGrid](https://fancygrid.com/) - JavaScript grid library with charts integration and server communication.
@@ -102,6 +105,31 @@
 ## Motivation
 
 I build a lot of internal tools for data auditing and workflows, and every few months I end up looking for the best data grid or spreadsheet-like library for JavaScript. Other lists and sites are out of date and unmaintained. My goal here is to make the best list for all data grid and spreadsheet libraries for the top JavaScript frontend frameworks ([1](https://2019.stateofjs.com/front-end-frameworks/), [2](https://2019.stateofjs.com/other-tools/)).
+
+## Running locally
+
+You need [Bun](https://bun.com/) 1.4.4 or later. There are no packages to install.
+
+Create a [GitHub personal access token](https://github.com/settings/tokens) without any scopes, and put it in a file named `.env.local`:
+
+```
+GITHUB_TOKEN=your_github_token_here
+```
+
+To work on the site, start the dev server. It serves the site at http://localhost:3000 and rebuilds it when you save a file:
+
+```bash
+bun dev
+```
+
+To export the static site to `dist/` and look at the pages at http://localhost:4000:
+
+```bash
+bun run build
+bun run serve
+```
+
+The first build takes a minute or two, because it fetches statistics for every library. They are cached for 24 hours, so later builds are almost instant. Don't leave out `run`: `bun build` is another command.
 
 ## Contributing
 
