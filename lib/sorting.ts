@@ -1,11 +1,8 @@
 import type { FeatureName } from "./features.ts";
-import type { FrameworkName } from "./frameworks.ts";
 import type { Library } from "./libraries.ts";
 
-//
 // The build and the browser share this file, so it must not import anything
 // that needs Bun.
-//
 
 type Stats = { github?: { stars: number }; npm?: { downloads: number } };
 
@@ -47,7 +44,7 @@ export type Filterable = {
 
 /** An empty framework or license matches everything. */
 export type Filters = {
-  framework: FrameworkName | "";
+  framework: string;
   features: string[];
   license: string;
 };

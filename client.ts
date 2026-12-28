@@ -1,12 +1,9 @@
 import { type FeatureName, Features } from "./lib/features.ts";
-import type { FrameworkName } from "./lib/frameworks.ts";
 import { matches, SortOptions } from "./lib/sorting.ts";
 
-//
 // Makes the home page interactive. The build has already rendered every card
 // and table row in the default order, so this only moves, hides and labels
 // them.
-//
 
 const root = document.documentElement;
 const byId = <T extends HTMLElement>(id: string) =>
@@ -18,9 +15,7 @@ const all = <T extends Element>(
 const closest = (event: Event, selector: string) =>
   (event.target as Element).closest?.<HTMLElement>(selector);
 
-//
 // Filters
-//
 
 const cards = byId("cards");
 const table = byId("table");
@@ -42,7 +37,7 @@ const items = all<HTMLElement>(".card").map((card, i) => ({
 
 // The names of the buttons that set them.
 const state = {
-  framework: "" as FrameworkName | "",
+  framework: "",
   license: "",
   sort: SortOptions[0].key as string,
   view: "cards",
@@ -99,10 +94,8 @@ byId("reset").addEventListener("click", () => {
   update();
 });
 
-//
 // Menus. The browser opens and closes them, and styles.css centers them on
 // (--x, --y).
-//
 
 const openMenu = () =>
   document.querySelector<HTMLElement>(".menu:popover-open");
@@ -133,9 +126,7 @@ document.addEventListener("focusin", (event) => {
   }
 });
 
-//
 // Theme. The script in <head> applies it.
-//
 
 const themeButton = byId("theme");
 const nextTheme = () => (root.classList.contains("dark") ? "light" : "dark");
@@ -162,9 +153,7 @@ themeButton.addEventListener("click", () => {
   root.classList.remove("no-transitions");
 });
 
-//
 // Tooltips. One element serves the whole page.
-//
 
 const tooltip = byId("tooltip");
 const [tooltipTitle, tooltipText] =
@@ -285,11 +274,9 @@ document.addEventListener("scroll", placeTooltip, {
   passive: true,
 });
 
-//
 // Most tooltips belong to plain text. Thousands of tab stops would make the page
 // useless with a keyboard, so each card and each table row has one, and the
 // arrow keys go from there to the others.
-//
 
 const tipsIn = (group: Element) =>
   all<HTMLElement>("[data-tip]", group).filter((tip) => !isControl(tip));

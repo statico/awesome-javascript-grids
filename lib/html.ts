@@ -1,4 +1,3 @@
-/** Text that is already HTML. */
 export class Html {
   constructor(readonly text: string) {}
   toString() {

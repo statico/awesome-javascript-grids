@@ -14,7 +14,6 @@ type Npms = { quality: number; maintenance: number; dependencies: number };
 const REPOS_PER_QUERY = 50;
 const PACKAGES_PER_REQUEST = 100;
 
-/** Adds statistics to the libraries. Leaves out what is not available. */
 export const addStats = async (
   http: Http,
   libraries: Library[],
@@ -75,7 +74,6 @@ export const addStats = async (
       if (scores) {
         result.npms = {
           ...scores,
-          qualityUrl: "https://npms.io/about",
           dependenciesUrl: `${url}?activeTab=dependencies`,
         };
       }
@@ -166,7 +164,6 @@ const getContributors = (http: Http, names: string[]) =>
     return new Map([[name, count]]);
   });
 
-/** The page number of the rel="last" URL in a Link header. */
 export const lastPage = (link: string | null): number | null => {
   const url = link?.match(/<([^>]+)>;\s*rel="last"/)?.[1];
   return url ? Number(new URL(url).searchParams.get("page")) || null : null;

@@ -1,5 +1,4 @@
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { SITE_URL } from "./site.ts";
 
 // Vercel keeps .vercel/cache between builds.
@@ -17,10 +16,8 @@ const INTERVALS: Record<string, number> = { "api.npmjs.org": 2000 };
 
 type CacheEntry<T> = { time: number; value: T | null };
 
-const isFresh = (entry: CacheEntry<unknown> | null): boolean => {
-  const age = entry ? Date.now() - entry.time : Infinity;
-  return age >= 0 && age < CACHE_TTL;
-};
+const isFresh = (entry: CacheEntry<unknown> | null) =>
+  entry !== null && Date.now() - entry.time < CACHE_TTL;
 
 /** Throttled, retried requests, and a disk cache. Use one per build. */
 export class Http {
@@ -40,13 +37,11 @@ export class Http {
     const headers = new Headers(init.headers);
     headers.set("User-Agent", SITE_URL);
     for (let attempt = 1; ; attempt++) {
-      await this.checkBlocked(host);
       await this.waitForSlot(host);
-      await this.checkBlocked(host); // An earlier request may have found out.
       this.requests++;
 
-      let problem: string;
-      let status = 0;
+      let error: Error;
+      let retry = true;
       let retryAfter = 0;
       try {
         const res = await fetch(url, {
@@ -59,33 +54,23 @@ export class Http {
         // Read it all here, so that a broken connection is retried too.
         if (res.ok) return new Response(await res.arrayBuffer(), res);
 
-        status = res.status;
-        problem = `HTTP ${status}`;
-        retryAfter = parseRetryAfter(res.headers.get("retry-after"));
-        // A bot challenge looks like a 429, but no number of retries passes it,
-        // so leave the host alone until this entry expires.
-        if (res.headers.has("x-vercel-mitigated")) {
-          await this.write("blocked", host, true);
-          continue;
-        }
-        // GitHub also sends 403 with Retry-After when it limits requests.
-        const retryable =
-          res.status === 429 ||
-          res.status >= 500 ||
-          (res.status === 403 && retryAfter > 0);
-        if (!retryable || retryAfter > MAX_RETRY_AFTER) {
-          throw new HttpError(host, res.status);
-        }
+        error = new HttpError(host, res.status);
+        retryAfter = Number(res.headers.get("retry-after")) * 1000 || 0;
+        // GitHub also sends 403 with Retry-After when it limits requests. A bot
+        // challenge from Vercel looks like a 429, but retries never pass it.
+        retry =
+          (res.status === 429 ||
+            res.status >= 500 ||
+            (res.status === 403 && retryAfter > 0)) &&
+          retryAfter <= MAX_RETRY_AFTER &&
+          !res.headers.has("x-vercel-mitigated");
       } catch (err) {
-        if (err instanceof HttpError) throw err;
-        problem = err instanceof Error ? err.message : String(err);
+        error = new Error(
+          `${host}: ${err instanceof Error ? err.message : err}`,
+        );
       }
 
-      if (attempt === ATTEMPTS) {
-        throw status
-          ? new HttpError(host, status)
-          : new Error(`${host}: ${problem}`);
-      }
+      if (!retry || attempt === ATTEMPTS) throw error;
       // Hold back every request to this host, not only this one.
       this.delayHost(host, Math.max(retryAfter, 1000 * attempt));
     }
@@ -145,12 +130,6 @@ export class Http {
     return values;
   }
 
-  private async checkBlocked(host: string) {
-    if (isFresh(await this.read("blocked", host))) {
-      throw new Error(`${host} blocks automated requests`);
-    }
-  }
-
   private delayHost(host: string, ms: number) {
     const next = Math.max(this.nextSlot.get(host) ?? 0, Date.now() + ms);
     this.nextSlot.set(host, next);
@@ -181,19 +160,15 @@ export class Http {
     id: string,
   ): Promise<CacheEntry<T> | null> {
     try {
-      const entry = JSON.parse(await readFile(this.path(kind, id), "utf8"));
-      return typeof entry.time === "number" && "value" in entry ? entry : null;
+      return await Bun.file(this.path(kind, id)).json();
     } catch {
       return null; // Missing or corrupt
     }
   }
 
   private async write<T>(kind: string, id: string, value: T | null) {
-    const path = this.path(kind, id);
-    const temporary = `${path}.${process.pid}.tmp`;
-    await mkdir(dirname(path), { recursive: true });
-    await writeFile(temporary, JSON.stringify({ time: Date.now(), value }));
-    await rename(temporary, path);
+    const entry: CacheEntry<T> = { time: Date.now(), value };
+    await Bun.write(this.path(kind, id), JSON.stringify(entry));
   }
 }
 
@@ -207,12 +182,3 @@ export class HttpError extends Error {
     );
   }
 }
-
-// Retry-After is a number of seconds or a date.
-const parseRetryAfter = (value: string | null): number => {
-  if (!value) return 0;
-  const ms = Number(value) * 1000;
-  return (
-    Math.max(0, Number.isNaN(ms) ? Date.parse(value) - Date.now() : ms) || 0
-  );
-};

@@ -12,7 +12,6 @@ const DOC_VERSION = "1.0.0";
 
 const SKILL_PATH = "/.well-known/agent-skills/jsgrids/SKILL.md";
 
-/** Everything for machines: Markdown pages, the sitemap, and the skill index. */
 export const renderMachineFiles = async (
   libraries: Library[],
   now: Date,

@@ -14,7 +14,7 @@ export const renderPages = async (
   const sorted = libraries.toSorted(SortOptions[0].fn);
 
   const render = (page: Page, body: Html, mainEntity?: object) =>
-    document({ page, body, css, jsonLd: jsonLd(page, now, mainEntity) }).text;
+    document(page, body, css, jsonLd(page, now, mainEntity)).text;
 
   const home = html`${homePage(sorted, now)}
     <script>
@@ -54,17 +54,7 @@ const THEME_SCRIPT = raw(
   `<script>{const m=matchMedia("(prefers-color-scheme:dark)"),f=()=>{let t;try{t=localStorage.theme}catch{}document.documentElement.classList.toggle("dark",t=="dark"||t!="light"&&m.matches)};f();m.onchange=onstorage=f}</script>`,
 );
 
-const document = ({
-  page,
-  body,
-  css,
-  jsonLd,
-}: {
-  page: Page;
-  body: Html;
-  css: string;
-  jsonLd: Html;
-}) => {
+const document = (page: Page, body: Html, css: string, jsonLd: Html) => {
   const { title, description } = Pages.home; // Social tags are for the site.
   const image = `${SITE_URL}/jsgrids.png`;
   return html`<!doctype html>

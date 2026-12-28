@@ -1,5 +1,3 @@
-// Formatting shared by the HTML and Markdown pages.
-
 const UNITS = ["B", "kB", "MB", "GB"];
 
 const round = (n: number) => Math.round(n * 100) / 100;
@@ -14,5 +12,4 @@ export const filesize = (bytes: number): string => {
   return `${round(bytes)} ${UNITS[unit]}`;
 };
 
-/** 8724612 -> "8,724,612" */
 export const count = (n: number): string => n.toLocaleString("en-US");

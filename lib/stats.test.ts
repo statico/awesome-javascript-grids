@@ -211,13 +211,13 @@ test("waits for Retry-After, and gives up if it is too long", async () => {
   await expect(http.request(url)).rejects.toThrow("example.com: HTTP 429");
 });
 
-test("asks a host that blocks robots only once a day", async () => {
+test("a bot challenge is not retried", async () => {
   routes["https://packagephobia.com"] = status(429, {
     "x-vercel-mitigated": "challenge",
   });
-  const { result } = await build();
+  const { result, http } = await build();
   expect(result.packagephobia?.installSize).toBeNull();
-  expect((await build()).http.requests).toBe(0);
+  expect(http.requests).toBe(5);
 });
 
 test("reads the last page from a Link header", () => {

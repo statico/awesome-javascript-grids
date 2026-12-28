@@ -1,6 +1,4 @@
-/*
- * Colors
- */
+/* Colors */
 
 :root {
   color-scheme: light;
@@ -16,15 +14,12 @@
   --primary-text: oklch(0.984 0.003 247.858);
   --secondary: oklch(0.968 0.007 247.896);
   --secondary-text: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
   --muted-text: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-text: oklch(0.208 0.042 265.755);
-  --ghost-hover: var(--accent);
+  --ghost-hover: var(--secondary);
   --border: oklch(0.929 0.013 255.508);
   --input-border: oklch(0.929 0.013 255.508);
   --input: var(--background);
-  --input-hover: var(--accent);
+  --input-hover: var(--secondary);
   --ring: oklch(0.704 0.04 256.788);
   --link: oklch(54.6% 0.245 262.881);
   --badge-border: oklch(1 0 0);
@@ -35,7 +30,6 @@
   --no: #f56565;
 
   /* The tables of the list page */
-  --table-background: oklch(1 0 0);
   --table-highlight: oklch(98.5% 0.002 247.839);
   --table-heading: oklch(55.1% 0.027 264.364);
   --table-border: oklch(87.2% 0.01 258.338);
@@ -59,10 +53,7 @@
   --primary-text: oklch(0.208 0.042 265.755);
   --secondary: oklch(0.279 0.041 260.031);
   --secondary-text: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
   --muted-text: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-text: oklch(0.984 0.003 247.858);
   --ghost-hover: oklch(0.279 0.041 260.031 / 50%);
   --border: oklch(1 0 0 / 10%);
   --input-border: oklch(1 0 0 / 15%);
@@ -72,16 +63,13 @@
   --link: oklch(70.7% 0.165 254.624);
   --badge-border: oklch(37.3% 0.034 259.733);
 
-  --table-background: oklch(27.8% 0.033 256.848);
   --table-highlight: oklch(37.3% 0.034 259.733);
   --table-heading: oklch(87.2% 0.01 258.338);
   --table-border: oklch(44.6% 0.03 256.802);
   --table-row-border: oklch(44.6% 0.03 256.802);
 }
 
-/*
- * Basics
- */
+/* Basics */
 
 *,
 ::before,
@@ -164,9 +152,7 @@ table {
   color: var(--no);
 }
 
-/*
- * Buttons
- */
+/* Buttons */
 
 .button {
   display: inline-flex;
@@ -184,11 +170,6 @@ table {
   transition: all 0.15s var(--ease);
 }
 
-.button:focus-visible {
-  border-color: var(--ring);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
-}
-
 .button:disabled {
   opacity: 0.5;
   pointer-events: none;
@@ -200,7 +181,7 @@ table {
   box-shadow: var(--shadow-small);
 }
 
-.button.outline:focus-visible {
+.button:focus-visible {
   border-color: var(--ring);
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
 }
@@ -230,11 +211,11 @@ table {
 @media (hover: hover) {
   .icon-button:hover {
     background: var(--ghost-hover);
-    color: var(--accent-text);
+    color: var(--secondary-text);
   }
   .button.outline:hover {
     background: var(--input-hover);
-    color: var(--accent-text);
+    color: var(--secondary-text);
   }
   .button.secondary:hover {
     background: color-mix(in oklab, var(--secondary) 80%, transparent);
@@ -245,9 +226,7 @@ table {
   }
 }
 
-/*
- * Page header and footer
- */
+/* Page header and footer */
 
 .hero {
   position: relative;
@@ -375,9 +354,7 @@ table {
   padding: 0 24px;
 }
 
-/*
- * Filters
- */
+/* Filters */
 
 .filters {
   display: flex;
@@ -464,9 +441,7 @@ table {
   }
 }
 
-/*
- * Menus. client.ts sets --x and --y to the bottom center of the button.
- */
+/* Menus. client.ts sets --x and --y to the bottom center of the button. */
 
 .menu {
   --width: 384px;
@@ -604,7 +579,7 @@ table {
 @media (hover: hover) {
   .feature-options label:hover,
   .option:hover {
-    background: var(--accent);
+    background: var(--secondary);
   }
 }
 
@@ -614,9 +589,7 @@ table {
   }
 }
 
-/*
- * Tooltip. client.ts moves it and its arrow.
- */
+/* Tooltip. client.ts moves it and its arrow. */
 
 .tooltip {
   position: absolute;
@@ -692,9 +665,7 @@ table {
   line-height: 20px;
 }
 
-/*
- * Cards
- */
+/* Cards */
 
 .cards {
   display: grid;
@@ -844,9 +815,7 @@ table {
   }
 }
 
-/*
- * Table view
- */
+/* Table view */
 
 .table-scroll {
   overflow-x: auto;
@@ -941,7 +910,7 @@ table {
 
 @media (hover: hover) {
   .grid tr:hover {
-    background: color-mix(in oklab, var(--muted) 50%, transparent);
+    background: color-mix(in oklab, var(--secondary) 50%, transparent);
   }
   .grid tbody a:hover {
     color: var(--link);
@@ -952,9 +921,7 @@ table {
   }
 }
 
-/*
- * The list and glossary pages
- */
+/* The list and glossary pages */
 
 .page {
   padding: 24px;
@@ -1020,7 +987,7 @@ table {
 .links {
   min-width: 100%;
   border: 1px solid var(--table-border);
-  background: var(--table-background);
+  background: var(--background);
   font-size: 14px;
   line-height: 20px;
   text-align: left;

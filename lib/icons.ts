@@ -1,6 +1,5 @@
 import { raw } from "./html.ts";
 
-//
 // Each icon is drawn once in a hidden sprite, and icon() refers to it. The view
 // box starts at 0 0. Copied from these projects by way of react-icons:
 //
@@ -9,7 +8,6 @@ import { raw } from "./html.ts";
 // - Ionicons 4, MIT, https://github.com/ionic-team/ionicons
 // - Devicons (jquery), MIT, https://github.com/vorillaz/devicons
 // - Simple Icons (svelte, solid, qwik, lit), CC0 1.0, https://simpleicons.org/
-//
 
 const icons = {
   react: [

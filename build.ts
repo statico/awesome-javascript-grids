@@ -1,9 +1,10 @@
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { Http, HttpError } from "./lib/http.ts";
-import { getLibraries } from "./lib/libraries.ts";
+import { readLibraries } from "./lib/libraries.ts";
 import { renderMachineFiles } from "./lib/markdown.ts";
 import { renderPages } from "./lib/pages.ts";
+import { addStats } from "./lib/stats.ts";
 
 const DIST = join(import.meta.dir, "dist");
 const PUBLIC = join(import.meta.dir, "public");
@@ -25,7 +26,7 @@ const readPublic = async () => {
 const build = async () => {
   const start = performance.now();
   const http = new Http();
-  const libraries = await getLibraries(http);
+  const libraries = await addStats(http, await readLibraries());
   const now = new Date();
   const files: Record<string, string | Uint8Array> = {
     ...(await readPublic()),

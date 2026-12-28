@@ -73,7 +73,7 @@ test("cards and table rows are in the same order, most popular first", async () 
       forks: 0,
       openIssues: 0,
       contributors: 1,
-    } as Library["github"],
+    },
   });
   const { "index.html": page } = await renderPages(
     [withStars("few", 1), library, withStars("many", 2)],

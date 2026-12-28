@@ -6,13 +6,11 @@ import { icon, type IconName, iconSprite } from "./icons.ts";
 import type { Library } from "./libraries.ts";
 import { isPremium, sortedFeatureNames, SortOptions } from "./sorting.ts";
 
-//
 // The home page. client.ts gives it life:
 //
 // - A button with a name and a value sets that filter.
 // - data-tip marks an element with a tooltip. The text is the value of
 //   data-tip, or the description of the feature, or the aria-label.
-//
 
 const REPO_URL = "https://github.com/statico/awesome-javascript-grids";
 
@@ -77,9 +75,7 @@ const formatDate = (date: Date) =>
     timeZone: "UTC",
   });
 
-//
 // Filter bar
-//
 
 const filterBar = (libraries: Library[]) => {
   const licenses = new Set(libraries.map(({ license }) => license));
@@ -165,7 +161,7 @@ const option = (
     name="${name}"
     value="${value}"
     aria-pressed="${String(pressed)}"
-    ${pressed && raw(" autofocus")}
+    ${pressed && raw("autofocus")}
   >
     ${icon("tick")}<span
       >${title}${description && html`<small>${description}</small>`}</span
@@ -182,7 +178,7 @@ const featureOptions = html`<p>Choose one or more:</p>
             name="feature"
             value="${name}"
             autocomplete="off"
-            ${i === 0 && raw(" autofocus")}
+            ${i === 0 && raw("autofocus")}
           />${Features[name].title}</label
         >`,
     )}
@@ -208,9 +204,7 @@ const viewButton = (
     ${icon(value)}
   </button>`;
 
-//
 // Cards
-//
 
 type Metric = { value?: string | false; href?: string };
 
@@ -219,7 +213,10 @@ const metricsOf = ({ github, npm, packagephobia, npms }: Library) =>
     stars: { value: github && count(github.stars), href: github?.url },
     downloads: { value: npm && count(npm.downloads), href: npm?.url },
     forks: { value: github && count(github.forks), href: github?.url },
-    quality: { value: npms && `${npms.quality}%`, href: npms?.qualityUrl },
+    quality: {
+      value: npms && `${npms.quality}%`,
+      href: npms && "https://npms.io/about",
+    },
     size: {
       value: packagephobia && formatSize(packagephobia.installSize),
       href: packagephobia?.url,
@@ -234,7 +231,7 @@ const metricsOf = ({ github, npm, packagephobia, npms }: Library) =>
     },
     maintenance: {
       value: npms && `${npms.maintenance}%`,
-      href: npms?.qualityUrl,
+      href: npms && "https://npms.io/about",
     },
     dependencies: {
       value: npms && count(npms.dependencies),
@@ -307,7 +304,6 @@ const feature = (name: FeatureName, value?: boolean | string) => {
   );
 };
 
-/** How to show whether a library has a feature, or null for not at all. */
 const markOf = (name: FeatureName, value?: boolean | string) => {
   if (value === true) return { icon: "check", label: "Yes" } as const;
   if (value) {
@@ -319,9 +315,7 @@ const markOf = (name: FeatureName, value?: boolean | string) => {
     : null;
 };
 
-//
 // Table. The rows are in the same order as the cards.
-//
 
 const table = (libraries: Library[]) =>
   html`<table class="grid">

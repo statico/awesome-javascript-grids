@@ -2,8 +2,6 @@ import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Features, type FeatureName } from "./features.ts";
 import { FrameworkNames, type FrameworkName } from "./frameworks.ts";
-import type { Http } from "./http.ts";
-import { addStats } from "./stats.ts";
 
 export type Library = {
   id: string;
@@ -34,16 +32,12 @@ export type Library = {
     quality: number;
     maintenance: number;
     dependencies: number;
-    qualityUrl: string;
     dependenciesUrl: string;
   };
 };
 
 const DATA_DIR = join(import.meta.dir, "../data");
 const MAX_DESCRIPTION = 300;
-
-export const getLibraries = async (http: Http): Promise<Library[]> =>
-  addStats(http, await readLibraries());
 
 /** Reads all libraries, or throws an error that lists every problem. */
 export const readLibraries = async (dir = DATA_DIR): Promise<Library[]> => {
@@ -121,7 +115,6 @@ const FIELDS: Record<string, Check> = {
   features: (value) => !isObject(value) && "must contain features",
 };
 
-/** Returns the problems with the content of a YAML file. */
 export const validate = (data: unknown): string[] => {
   if (!isObject(data)) return ["must contain fields such as title"];
   const problems: string[] = [];
