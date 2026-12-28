@@ -133,6 +133,6 @@ The first build takes a minute or two, because it fetches statistics for every l
 
 ## Contributing
 
-Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for how to add a library and run the project locally.
+Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for how to add a library.
 
 New libraries must meet the listing criteria: roughly, be at least six months old, or have real stars or downloads, and have an identifiable maintainer. It is now trivial to generate a plausible-looking grid library in an afternoon, and this list is about the libraries people actually use, not everything that exists.

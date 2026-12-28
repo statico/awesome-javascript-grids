@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 jsgrids (https://jsgrids.statico.io/) is a searchable, curated list of JavaScript spreadsheet and data grid libraries. A Bun script reads the YAML files in `data/`, adds statistics from GitHub, npm, Package Phobia and npms.io, and writes a static site to `dist/`.
 
-There are no npm dependencies, and it should stay that way. Use Bun and web platform built-ins.
+The site needs no npm packages, and it should stay that way. Use Bun and web platform built-ins. The only one in `package.json` is `@types/bun`, for `bun check`.
 
 ## Commands
 
@@ -16,6 +16,7 @@ bun run build  # write dist/
 bun run serve  # show the pages in dist/ on http://localhost:4000
 bun test
 bun fmt        # format everything, there is no other formatter or linter
+bun check      # check the types, needs `bun install` once
 ```
 
 The build needs `GITHUB_TOKEN`, from `.env.local` or the environment.

@@ -8,5 +8,8 @@
     "build": "bun --env-file=.env.local build.ts",
     "serve": "bun './dist/*.html' --hostname=127.0.0.1 --port=4000",
     "test": "bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.4"
   }
 }

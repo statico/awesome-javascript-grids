@@ -1,14 +1,8 @@
 import { Http, HttpError } from "./http.ts";
 import type { Library } from "./libraries.ts";
 
-type Repo = {
-  name: string;
-  url: string;
-  stars: number;
-  forks: number;
-  openIssues: number;
-};
-type Npms = { quality: number; maintenance: number; dependencies: number };
+type Repo = { name: string } & NonNullable<Library["github"]>;
+type Npms = NonNullable<Library["npms"]>;
 
 // Both are well below the API limits. Bigger GraphQL queries risk a timeout.
 const REPOS_PER_QUERY = 50;
@@ -61,22 +55,20 @@ export const addStats = async (
     }
 
     if (npmPackage) {
-      const url = `https://www.npmjs.com/package/${npmPackage}`;
       const count = downloads.get(npmPackage);
-      if (count != null) result.npm = { url, downloads: count };
+      if (count != null) {
+        result.npm = {
+          url: `https://www.npmjs.com/package/${npmPackage}`,
+          downloads: count,
+        };
+      }
 
       result.packagephobia = {
         url: `https://packagephobia.com/result?p=${npmPackage}`,
         installSize: installSizes.get(npmPackage) ?? null,
       };
 
-      const scores = npms.get(npmPackage);
-      if (scores) {
-        result.npms = {
-          ...scores,
-          dependenciesUrl: `${url}?activeTab=dependencies`,
-        };
-      }
+      result.npms = npms.get(npmPackage) ?? undefined;
     }
     return result;
   });

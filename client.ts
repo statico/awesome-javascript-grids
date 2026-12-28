@@ -74,7 +74,6 @@ const update = () => {
   setLabel("sort", `Sort by ${title}`);
   byId<HTMLButtonElement>("reset").disabled = features.length === 0;
   document.querySelector(".results")!.textContent = `${results} results`;
-  placeOpenMenu(); // The new label can change the width of the button.
 };
 
 document.addEventListener("click", (event) => {
@@ -94,33 +93,10 @@ byId("reset").addEventListener("click", () => {
   update();
 });
 
-// Menus. The browser opens and closes them, and styles.css centers them on
-// (--x, --y).
-
-const openMenu = () =>
-  document.querySelector<HTMLElement>(".menu:popover-open");
-
-const placeMenu = (menu: HTMLElement) => {
-  const trigger = document.querySelector(`[popovertarget=${menu.id}]`)!;
-  const { left, width, bottom } = trigger.getBoundingClientRect();
-  const x = Math.round(left + width / 2 + scrollX);
-  menu.style.setProperty("--x", `${x}px`);
-  menu.style.setProperty("--y", `${bottom + scrollY}px`);
-};
-
-const placeOpenMenu = () => {
-  const menu = openMenu();
-  if (menu) placeMenu(menu);
-};
-
-for (const menu of all<HTMLElement>(".menu")) {
-  menu.addEventListener("beforetoggle", () => placeMenu(menu));
-}
-
-addEventListener("resize", placeOpenMenu);
+// The browser opens and closes the menus, except when the focus leaves one.
 
 document.addEventListener("focusin", (event) => {
-  const menu = openMenu();
+  const menu = document.querySelector<HTMLElement>(".menu:popover-open");
   if (menu && !closest(event, `.menu, [popovertarget=${menu.id}]`)) {
     menu.hidePopover();
   }

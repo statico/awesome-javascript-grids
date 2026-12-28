@@ -1,8 +1,5 @@
 export class Html {
   constructor(readonly text: string) {}
-  toString() {
-    return this.text;
-  }
 }
 
 type Value = Html | string | number | null | undefined | false | Value[];

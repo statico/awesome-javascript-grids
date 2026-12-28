@@ -7,7 +7,7 @@
 # secrets
 .env*
 
-# only for editors, the site has no dependencies
+# only the types of Bun
 /node_modules
 
 # misc

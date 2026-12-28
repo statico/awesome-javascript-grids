@@ -134,6 +134,7 @@ const picker = (
       class="button outline picker"
       type="button"
       popovertarget="${id}-menu"
+      style="anchor-name: --${id}"
     >
       <span id="${id}-label">${shortAndLong(short, long)}</span
       >${icon("chevron")}
@@ -143,6 +144,7 @@ const picker = (
       id="${id}-menu"
       role="dialog"
       aria-label="${short}"
+      style="position-anchor: --${id}"
       popover
     >
       ${content}
@@ -208,7 +210,7 @@ const viewButton = (
 
 type Metric = { value?: string | false; href?: string };
 
-const metricsOf = ({ github, npm, packagephobia, npms }: Library) =>
+const metricsOf = ({ npmPackage, github, npm, packagephobia, npms }: Library) =>
   ({
     stars: { value: github && count(github.stars), href: github?.url },
     downloads: { value: npm && count(npm.downloads), href: npm?.url },
@@ -235,7 +237,7 @@ const metricsOf = ({ github, npm, packagephobia, npms }: Library) =>
     },
     dependencies: {
       value: npms && count(npms.dependencies),
-      href: npms?.dependenciesUrl,
+      href: `https://www.npmjs.com/package/${npmPackage}?activeTab=dependencies`,
     },
   }) satisfies Record<string, Metric>;
 

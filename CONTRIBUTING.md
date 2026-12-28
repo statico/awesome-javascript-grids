@@ -31,22 +31,13 @@ All library descriptions are adapted from each package's home page. Keep the YAM
 
 ## Local development
 
-1. Install [Bun](https://bun.com/) 1.4.4 or later. There are no packages to install.
-2. Create a [GitHub Personal Access Token](https://github.com/settings/tokens). You don't need to give it any scopes; the GitHub API just requires one.
-3. Create a `.env.local` file in the root directory with your token:
-   ```
-   GITHUB_TOKEN=your_github_token_here
-   ```
-4. Run `bun dev`.
-5. Go to http://localhost:3000/ and bask in the wild splendor that is Awesome JavaScript Grids.
-
-`bun run build` writes the finished site to `dist/`, `bun run serve` shows it, `bun test` runs the tests, and `bun fmt` formats the code.
+See [Running locally](README.md#running-locally). `bun test` runs the tests, and `bun fmt` formats the code. To check the types, run `bun install` once, and then `bun check`.
 
 Information on each library lives in `data/` and is parsed in `lib/libraries.ts`.
 
 ## How it's built
 
-- [Bun](https://bun.com/) runs a TypeScript build script that writes static HTML and Markdown files. There are no npm dependencies.
+- [Bun](https://bun.com/) runs a TypeScript build script that writes static HTML and Markdown files. The only npm package is `@types/bun`, for checking the types.
 - This site is hosted on [Vercel](https://vercel.com/).
 - Icons are copied from the sets in [react-icons](https://react-icons.github.io/react-icons/).
 - The GitHub corner thing is Tim Holman's fancy [GitHub Corners](http://tholman.com/github-corners/).

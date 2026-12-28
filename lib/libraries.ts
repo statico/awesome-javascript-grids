@@ -28,12 +28,7 @@ export type Library = {
   };
   npm?: { url: string; downloads: number };
   packagephobia?: { url: string; installSize: number | null };
-  npms?: {
-    quality: number;
-    maintenance: number;
-    dependencies: number;
-    dependenciesUrl: string;
-  };
+  npms?: { quality: number; maintenance: number; dependencies: number };
 };
 
 const DATA_DIR = join(import.meta.dir, "../data");

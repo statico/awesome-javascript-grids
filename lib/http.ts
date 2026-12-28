@@ -16,9 +16,6 @@ const INTERVALS: Record<string, number> = { "api.npmjs.org": 2000 };
 
 type CacheEntry<T> = { time: number; value: T | null };
 
-const isFresh = (entry: CacheEntry<unknown> | null) =>
-  entry !== null && Date.now() - entry.time < CACHE_TTL;
-
 /** Throttled, retried requests, and a disk cache. Use one per build. */
 export class Http {
   requests = 0;
@@ -72,7 +69,8 @@ export class Http {
 
       if (!retry || attempt === ATTEMPTS) throw error;
       // Hold back every request to this host, not only this one.
-      this.delayHost(host, Math.max(retryAfter, 1000 * attempt));
+      const next = Date.now() + Math.max(retryAfter, 1000 * attempt);
+      this.nextSlot.set(host, Math.max(this.nextSlot.get(host) ?? 0, next));
     }
   }
 
@@ -97,7 +95,7 @@ export class Http {
     for (const id of new Set(ids)) {
       const entry = await this.read<T>(kind, id);
       if (entry) values.set(id, entry.value);
-      if (isFresh(entry)) this.cacheHits++;
+      if (entry && Date.now() - entry.time < CACHE_TTL) this.cacheHits++;
       else stale.push(id);
     }
 
@@ -128,11 +126,6 @@ export class Http {
       }),
     );
     return values;
-  }
-
-  private delayHost(host: string, ms: number) {
-    const next = Math.max(this.nextSlot.get(host) ?? 0, Date.now() + ms);
-    this.nextSlot.set(host, next);
   }
 
   private async waitForSlot(host: string) {
