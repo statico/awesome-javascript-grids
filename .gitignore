@@ -44,5 +44,5 @@ next-env.d.ts
 # jsgrids
 .cache
 
-# local Claude skills
-/.claude/skills/triaging-github-issues-and-prs/
+# Claude Code
+.claude/
