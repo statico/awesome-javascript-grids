@@ -19,6 +19,10 @@ export const isUnmaintained = ({ status }: Pick<Stats, "status">) =>
 export const unmaintainedLast = (a: Stats, b: Stats) =>
   Number(isUnmaintained(a)) - Number(isUnmaintained(b));
 
+// Every order puts unmaintained libraries last.
+const by = (value: (stats: Stats) => number) => (a: Stats, b: Stats) =>
+  unmaintainedLast(a, b) || value(b) - value(a);
+
 type SortOption = {
   key: "popularity" | "stars" | "downloads";
   title: string;
@@ -26,25 +30,23 @@ type SortOption = {
   fn: (a: Stats, b: Stats) => number;
 };
 
-/** The first one is the default. All of them put unmaintained libraries last. */
+/** The first one is the default. */
 export const SortOptions: SortOption[] = [
   {
     key: "popularity",
     title: "Popularity",
     description: "GitHub stars + NPM downloads",
-    fn: (a, b) =>
-      unmaintainedLast(a, b) ||
-      stars(b) + downloads(b) - stars(a) - downloads(a),
+    fn: by((stats) => stars(stats) + downloads(stats)),
   },
   {
     key: "stars",
     title: "GitHub Stars",
-    fn: (a, b) => unmaintainedLast(a, b) || stars(b) - stars(a),
+    fn: by(stars),
   },
   {
     key: "downloads",
     title: "NPM Weekly Downloads",
-    fn: (a, b) => unmaintainedLast(a, b) || downloads(b) - downloads(a),
+    fn: by(downloads),
   },
 ];
 

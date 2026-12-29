@@ -1,34 +1,28 @@
-import {
-  type AgentResourceName,
-  AgentResourceNames,
-  AgentResources,
-} from "./agents.ts";
-import { type FeatureName, Features } from "./features.ts";
+import { AgentResources } from "./agents.ts";
+import { Features } from "./features.ts";
 import { type FrameworkName, FrameworkTitles } from "./frameworks.ts";
 import { SITE_URL } from "./site.ts";
 import type { Filters } from "./sorting.ts";
 
 const MAX_TITLES = 10;
 
+// The menu has both.
+const Options: Record<string, { title: string }> = {
+  ...Features,
+  ...AgentResources,
+};
+
 /** What the "Copy prompt" button copies. The browser uses this file. */
 export const promptFor = (filters: Filters, titles: string[]): string => {
-  const { framework, license } = filters;
-  const isAgentResource = (name: string): name is AgentResourceName =>
-    AgentResourceNames.includes(name as AgentResourceName);
-  const features = filters.features
-    .filter((name) => !isAgentResource(name))
-    .map((name) => Features[name as FeatureName].title);
-  const resources = filters.features
-    .filter(isAgentResource)
-    .map((name) => AgentResources[name].title);
+  const { framework, license, features } = filters;
 
   const requirements = [
     framework === "vanilla"
       ? "Works without a framework"
       : framework &&
         `Works with ${FrameworkTitles[framework as FrameworkName]}`,
-    features.length && `Has these features: ${features.join(", ")}`,
-    resources.length && `Has these for AI agents: ${resources.join(", ")}`,
+    features.length &&
+      `Has: ${features.map((name) => Options[name].title).join(", ")}`,
     license && `License: ${license}`,
   ].filter(Boolean);
 

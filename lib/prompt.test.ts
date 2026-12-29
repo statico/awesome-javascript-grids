@@ -1,11 +1,7 @@
 import { expect, test } from "bun:test";
 import { promptFor } from "./prompt.ts";
 
-const none = {
-  framework: "",
-  license: "",
-  features: [],
-};
+const none = { framework: "", license: "", features: [] };
 
 test("the prompt has the active filters and the first matches", () => {
   const titles = Array.from({ length: 12 }, (_, i) => `Grid ${i + 1}`);
@@ -19,8 +15,7 @@ test("the prompt has the active filters and the first matches", () => {
     titles,
   );
   expect(prompt).toContain(`- Works with React
-- Has these features: Sorting
-- Has these for AI agents: MCP server
+- Has: Sorting, MCP server
 - License: MIT License
 `);
   expect(prompt).toContain("Grid 9, Grid 10, and 2 more.");

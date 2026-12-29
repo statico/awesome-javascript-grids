@@ -13,12 +13,7 @@ const grid: Filterable = {
   license: "MIT License",
 };
 const isShown = (filters: Partial<Filters>) =>
-  matches(grid, {
-    framework: "",
-    license: "",
-    features: [],
-    ...filters,
-  });
+  matches(grid, { framework: "", license: "", features: [], ...filters });
 
 test("a library must match every filter", () => {
   expect(isShown({})).toBe(true);
