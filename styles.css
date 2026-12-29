@@ -303,11 +303,55 @@ table {
   text-wrap: balance;
 }
 
-/* The grid is larger than the bar, so that it can move. */
-.hero::before {
+/* The grid and the two glows behind it are larger than the bar, so that their
+   edges stay out of sight when they move. */
+.hero::before,
+.hero::after {
   position: absolute;
   z-index: -1;
   inset: -100px;
+  animation:
+    drift 40s ease-in-out infinite alternate,
+    zoom 27s ease-in-out infinite alternate;
+}
+
+.hero::after {
+  z-index: -2;
+  --glow: radial-gradient(closest-side, rgb(99 179 237 / 25%), transparent);
+  background:
+    var(--glow) 15% 0 / 55% 130% no-repeat,
+    var(--glow) 90% 100% / 50% 130% no-repeat;
+  animation-direction: alternate-reverse;
+  animation-duration: 23s, 31s;
+  content: "";
+}
+
+@keyframes drift {
+  from {
+    translate: -60px -30px;
+  }
+  50% {
+    translate: 50px -50px;
+  }
+  to {
+    translate: 20px 60px;
+  }
+}
+
+@keyframes zoom {
+  to {
+    scale: 1.1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero::before,
+  .hero::after {
+    animation: none;
+  }
+}
+
+.hero::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' stroke='%2363B3ED' stroke-opacity='.4' stroke-width='100'%3E%3Cpath opacity='.5' stroke-dasharray='1 9' d='M50 15v85M15 50h85'/%3E%3Cpath d='M50 5v1M5 50h1'/%3E%3C/svg%3E");
   content: "";
 }
