@@ -17,6 +17,7 @@ bun run serve  # show the pages in dist/ on http://localhost:4000
 bun test
 bun fmt        # format everything, there is no other formatter or linter
 bun check      # check the types, needs `bun install` once
+bun cards.ts   # draw the preview images for social media and GitHub
 ```
 
 The build needs `GITHUB_TOKEN`, from `.env.local` or the environment.

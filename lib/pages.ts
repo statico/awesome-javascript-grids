@@ -67,7 +67,7 @@ const THEME_SCRIPT = raw(
 
 const document = (page: Page, body: Html, css: string, jsonLd: Html) => {
   const { title, description } = Pages.home; // Social tags are for the site.
-  const image = `${SITE_URL}/jsgrids.png`;
+  const image = `${SITE_URL}/jsgrids.png?v=2`; // Drawn by cards.ts
   return html`<!doctype html>
     <html lang="en">
       <head>
@@ -94,7 +94,7 @@ const document = (page: Page, body: Html, css: string, jsonLd: Html) => {
         <meta property="og:image:height" content="630" />
         <meta
           property="og:image:alt"
-          content="Screenshot of Awesome JavaScript Grids"
+          content="Awesome JavaScript Grids, a curated list of JavaScript spreadsheet and data grid libraries, with a table of the frameworks that they work with"
         />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
