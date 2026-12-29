@@ -89,7 +89,7 @@
 - [SyncFusion DataGrid](https://www.syncfusion.com/javascript-ui-controls/js-data-grid) - HTML5/JavaScript Grid/DataGrid is a feature-rich control for displaying data in a tabular format.
 - [TablixJS](https://github.com/ivkeapp/TablixJS) - A lightweight, dependency-free JavaScript library for building powerful, responsive data tables.
 - [Tabulator](http://tabulator.info/) - An interactive table library that builds tables from HTML tables, JavaScript arrays, AJAX sources, or JSON data.
-- [TanStack Table](https://tanstack.com/table/latest) - Headless UI for building powerful tables & datagrids for React, Vue, Angular, Solid, Svelte, Lit, Ember and TS/JS.
+- [TanStack Table](https://tanstack.com/table/latest) - Headless UI for building powerful tables & datagrids for React, Vue, Angular, Solid, Svelte, Ember and TS/JS.
 - [TOAST UI Grid](https://nhn.github.io/tui.grid/latest/) - A powerful widget which allows you to visualize and edit data via its table representation.
 - [Toolbox Grid](https://toolboxjs.com) - A zero-dependency, framework-agnostic data grid web component with virtualization, sorting, filtering, editing, and 20+ plugins.
 - [Univer](https://univer.ai) - An isomorphic, full-stack framework for creating and editing spreadsheets, documents, and presentations.

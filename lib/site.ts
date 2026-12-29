@@ -10,7 +10,7 @@ export const Pages = {
     title:
       "Awesome JavaScript Grids - Spreadsheet and data grid libraries for JavaScript",
     description:
-      "A searchable list of spreadsheet and data grid libraries for JavaScript and TypeScript. Compare frameworks (React, Vue, Angular, Svelte, Solid, Lit, or none), features, popularity, maintenance status, and support for AI agents.",
+      "A searchable list of spreadsheet and data grid libraries for JavaScript and TypeScript. Compare frameworks (React, Vue, Angular, Svelte, Solid, or none), features, popularity, maintenance status, and support for AI agents.",
   },
   list: {
     path: "/list",

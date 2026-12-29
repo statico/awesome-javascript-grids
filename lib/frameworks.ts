@@ -1,14 +1,12 @@
 export const FrameworkTitles = {
+  vanilla: "No framework",
   react: "React",
   svelte: "Svelte",
   vue: "Vue.js",
   angular: "Angular",
   solid: "SolidJS",
-  qwik: "Qwik",
-  lit: "Lit",
   ember: "Ember.js",
   jquery: "jQuery",
-  vanilla: "No framework",
 };
 
 export type FrameworkName = keyof typeof FrameworkTitles;

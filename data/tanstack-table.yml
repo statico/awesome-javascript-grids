@@ -5,7 +5,7 @@ githubRepo: TanStack/table
 npmPackage: "@tanstack/table-core"
 license: MIT License
 revenueModel: Free
-description: Headless UI for building powerful tables & datagrids for React, Vue, Angular, Solid, Svelte, Lit, Ember and TS/JS.
+description: Headless UI for building powerful tables & datagrids for React, Vue, Angular, Solid, Svelte, Ember and TS/JS.
 
 frameworks:
   vanilla: true
@@ -13,8 +13,6 @@ frameworks:
   vue: true
   svelte: true
   solid: true
-  qwik: true
-  lit: true
   angular: true
   ember: true
 agents:
