@@ -2,6 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Features, type FeatureName } from "./features.ts";
 import { FrameworkNames, type FrameworkName } from "./frameworks.ts";
+import type { Status } from "./status.ts";
 
 export type Library = {
   id: string;
@@ -17,8 +18,12 @@ export type Library = {
   frameworks: Partial<Record<FrameworkName, boolean | string>>;
   /** A string is a note, such as "Premium feature". */
   features: Partial<Record<FeatureName, boolean | string>>;
+  /** The URL of a statement by the project that it is no longer maintained. */
+  unmaintained?: string;
 
-  // Statistics are missing if they do not apply or could not be fetched.
+  // The rest is added by the build. Statistics are missing if they do not apply
+  // or could not be fetched.
+  status?: Status;
   github?: {
     url: string;
     stars: number;
@@ -26,9 +31,13 @@ export type Library = {
     openIssues: number;
     contributors?: number;
   };
-  npm?: { url: string; downloads: number };
+  npm?: {
+    url: string;
+    downloads: number;
+    version?: string;
+    dependencies?: number;
+  };
   packagephobia?: { url: string; installSize: number | null };
-  npms?: { quality: number; maintenance: number; dependencies: number };
 };
 
 const DATA_DIR = join(import.meta.dir, "../data");
@@ -110,6 +119,10 @@ const FIELDS: Record<string, Check> = {
   features: (value) => !isObject(value) && "must contain features",
 };
 
+const OPTIONAL_FIELDS: Record<string, Check> = {
+  unmaintained: url,
+};
+
 export const validate = (data: unknown): string[] => {
   if (!isObject(data)) return ["must contain fields such as title"];
   const problems: string[] = [];
@@ -118,8 +131,12 @@ export const validate = (data: unknown): string[] => {
     const problem = field in data ? check(data[field]) : "is missing";
     if (problem) problems.push(`${field}: ${problem}`);
   }
-  for (const field of Object.keys(data)) {
-    if (!Object.hasOwn(FIELDS, field)) problems.push(`${field}: unknown field`);
+  for (const [field, value] of Object.entries(data)) {
+    if (Object.hasOwn(FIELDS, field)) continue;
+    const problem = Object.hasOwn(OPTIONAL_FIELDS, field)
+      ? OPTIONAL_FIELDS[field](value)
+      : "unknown field";
+    if (problem) problems.push(`${field}: ${problem}`);
   }
 
   const frameworks = isObject(data.frameworks) ? data.frameworks : {};

@@ -26,7 +26,6 @@ features:
   freezableCols: false
   headless: Optional
   i18n: false
-  maintained: false
   mergeCells: false
   openSource: true
   pagination: false

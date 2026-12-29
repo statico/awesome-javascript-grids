@@ -21,7 +21,6 @@ features:
   formulas: true
   freezableCols: true
   i18n: true
-  maintained: true
   mergeCells: Premium feature
   openSource: true
   pagination: true

@@ -40,6 +40,8 @@ const graphql = (stars: number) => () =>
         url: "https://github.com/new/name",
         stargazerCount: stars,
         forkCount: 2,
+        archivedAt: null,
+        defaultBranchRef: { target: { committedDate: "2020-01-01T00:00:00Z" } },
         issues: { totalCount: 3 },
         pullRequests: { totalCount: 4 },
       },
@@ -68,8 +70,16 @@ beforeEach(async () => {
       }),
     "https://api.npmjs.org": () => Response.json({ downloads: 6 }),
     "https://packagephobia.com": () => Response.json({ install: { bytes: 7 } }),
-    "https://api.npms.io": () =>
-      Response.json({ score: { final: 0.081, detail: { maintenance: 1 } } }),
+    "https://registry.npmjs.org": () =>
+      Response.json({
+        "dist-tags": { latest: "2.0.0" },
+        time: {
+          modified: "2025-12-31T00:00:00Z",
+          "1.0.1": "2025-11-01T00:00:00Z",
+          "2.0.0": "2025-10-01T00:00:00Z",
+        },
+        versions: { "1.0.1": {}, "2.0.0": { dependencies: { a: "1" } } },
+      }),
   };
   spyOn(globalThis, "fetch").mockImplementation((async (
     url: string,
@@ -107,9 +117,10 @@ test("a second build within a day makes no requests", async () => {
   expect(first.http.requests).toBe(5);
   expect(first.result).toMatchObject({
     github: { stars: 1, forks: 2, openIssues: 7, contributors: 5 },
-    npm: { downloads: 6 },
+    npm: { downloads: 6, version: "2.0.0", dependencies: 1 },
     packagephobia: { installSize: 7 },
-    npms: { quality: 9, maintenance: 100, dependencies: 0 },
+    // Not "modified", which changes without a release.
+    status: { name: "active", lastActivity: "2025-11-01T00:00:00Z" },
   });
 
   later(23 * HOUR);
@@ -146,13 +157,41 @@ test("old data is used when every API fails", async () => {
 });
 
 test("one failed API does not lose the library", async () => {
-  routes["https://api.npms.io"] = status(500);
+  routes["https://registry.npmjs.org"] = status(500);
   routes[CONTRIBUTORS] = status(403);
   const { result } = await build();
-  expect(result.npms).toBeUndefined();
+  expect(result.npm).toMatchObject({ downloads: 6, version: undefined });
+  // The last commit is old, but there may be a new release.
+  expect(result.status?.name).toBe("unknown");
   expect(result.github).toMatchObject({ stars: 1 });
   expect(result.github?.contributors).toBeUndefined();
   expect(urls.filter((url) => url.startsWith(CONTRIBUTORS))).toHaveLength(1);
+});
+
+test("warns if a library that needs no framework needs one", async () => {
+  const warn = spyOn(console, "warn");
+  const vanilla = { ...library, frameworks: { vanilla: true } };
+  const buildWith = (latest: object) => {
+    routes["https://registry.npmjs.org"] = () =>
+      Response.json({
+        "dist-tags": { latest: "1.0.0" },
+        time: { "1.0.0": "2025-12-01T00:00:00Z" },
+        versions: { "1.0.0": latest },
+      });
+    warn.mockClear();
+    later(25 * HOUR);
+    return addStats(new Http(cacheDir), [vanilla]);
+  };
+  const problem = "says that it needs no framework, but test-grid needs react";
+
+  await buildWith({ peerDependencies: { react: "*", "react-dom": "*" } });
+  expect(warn.mock.calls.flat().join()).toContain(problem);
+  await buildWith({
+    dependencies: { react: "*" },
+    peerDependencies: { vue: "*" },
+    peerDependenciesMeta: { vue: { optional: true } },
+  });
+  expect(warn.mock.calls.flat().join()).not.toContain("needs no framework");
 });
 
 test("nothing from GitHub or npm at all fails the build", async () => {
@@ -177,8 +216,9 @@ test("a bad token fails the build, even with old data", async () => {
 
 test("a broken connection is retried", async () => {
   let attempts = 0;
-  routes["https://api.npms.io"] = () => {
-    if (++attempts > 1) return Response.json({ score: null });
+  const respond = routes["https://registry.npmjs.org"];
+  routes["https://registry.npmjs.org"] = (init) => {
+    if (++attempts > 1) return respond(init);
     const body = new ReadableStream({
       pull: (controller) => controller.error(new Error("connection lost")),
     });

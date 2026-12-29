@@ -2,13 +2,19 @@ import { join } from "node:path";
 import { Features } from "./features.ts";
 import { count, filesize } from "./format.ts";
 import { FrameworkNames, FrameworkTitles } from "./frameworks.ts";
-import { FeatureTerms, MetricTerms } from "./glossary.ts";
+import { Glossary } from "./glossary.ts";
 import type { Library } from "./libraries.ts";
 import { type Page, Pages, SITE_URL } from "./site.ts";
-import { sortedFeatureNames, SortOptions } from "./sorting.ts";
+import {
+  isUnmaintained,
+  sortedFeatureNames,
+  SortOptions,
+  unmaintainedLast,
+} from "./sorting.ts";
+import { Statuses } from "./status.ts";
 
 // Bump when the structure of the Markdown pages changes.
-const DOC_VERSION = "1.0.0";
+const DOC_VERSION = "2.0.0";
 
 const SKILL_PATH = "/.well-known/agent-skills/jsgrids/SKILL.md";
 
@@ -39,33 +45,48 @@ ${body}
 See [all pages](/sitemap.md), including the [glossary](/glossary.md) of features and metrics.
 `;
 
-const home = (libraries: Library[]) => `# Awesome JavaScript Grids
+const home = (libraries: Library[]) => {
+  const sorted = libraries.toSorted(SortOptions[0].fn);
+  const toSections = (libraries: Library[]) =>
+    libraries.map(libraryToMarkdown).join("\n\n");
+  return `# Awesome JavaScript Grids
 
-A curated list of ${libraries.length} JavaScript spreadsheet and data grid libraries, sorted by popularity (GitHub stars plus weekly NPM downloads). "Not" lists the important features that a library lacks. For links only, see the [compact list](/list.md).
+A curated list of ${libraries.length} JavaScript spreadsheet and data grid libraries, sorted by popularity (GitHub stars plus weekly NPM downloads). "Not" lists the important features that a library lacks. Unmaintained libraries are at the end. For links only, see the [compact list](/list.md).
 
 ## Libraries
 
-${libraries.toSorted(SortOptions[0].fn).map(libraryToMarkdown).join("\n\n")}`;
+${toSections(sorted.filter((library) => !isUnmaintained(library)))}
+
+## Unmaintained libraries
+
+Do not start a new project with one of these. The [glossary](/glossary.md) has the rules.
+
+${toSections(sorted.filter(isUnmaintained))}`;
+};
 
 const list = (libraries: Library[]) => {
   const header = [
     "Name",
     "ID",
+    "Status",
     "Source",
     "Home",
     "Demo",
     "NPM",
     "Package Phobia",
   ];
-  const rows = libraries.map((library) => [
-    library.title,
-    library.id,
-    link("Source", library.github?.url),
-    link("Home", library.homeUrl),
-    link("Demo", library.demoUrl),
-    link("NPM", library.npm?.url),
-    link("Package Phobia", library.packagephobia?.url),
-  ]);
+  const rows = libraries
+    .toSorted(unmaintainedLast)
+    .map((library) => [
+      library.title,
+      library.id,
+      library.status && Statuses[library.status.name].title,
+      link("Source", library.github?.url),
+      link("Home", library.homeUrl),
+      link("Demo", library.demoUrl),
+      link("NPM", library.npm?.url),
+      link("Package Phobia", library.packagephobia?.url),
+    ]);
   return `# All Libraries
 
 For features, licenses, and popularity, see the [full comparison](/index.md).
@@ -73,21 +94,14 @@ For features, licenses, and popularity, see the [full comparison](/index.md).
 ${[header, header.map(() => "---"), ...rows].map(tableRow).join("\n")}`;
 };
 
-const glossary = () => {
-  const toList = (terms: typeof FeatureTerms) =>
-    terms.map((t) => `- **${t.title}**: ${t.description}`).join("\n");
-  return `# Glossary
+const glossary = () => `# Glossary
 
 ${Pages.glossary.description}
 
-## Features
-
-${toList(FeatureTerms)}
-
-## Metrics
-
-${toList(MetricTerms)}`;
-};
+${Glossary.map(
+  ({ title, terms }) =>
+    `## ${title}\n\n${terms.map((t) => `- **${t.title}**: ${t.description}`).join("\n")}`,
+).join("\n\n")}`;
 
 // Statistics are refreshed on every build, so every page changes.
 const sitemap = (now: Date) => `<?xml version="1.0" encoding="UTF-8"?>
@@ -139,7 +153,7 @@ const amount = (n: number | undefined, unit: string) =>
   n === undefined ? null : `${count(n)} ${unit}`;
 
 const libraryToMarkdown = (library: Library): string => {
-  const { github, npm, npms, packagephobia } = library;
+  const { github, npm, packagephobia, status } = library;
   const installSize = packagephobia?.installSize ?? null;
 
   const frameworks = FrameworkNames.map((name) => {
@@ -166,6 +180,7 @@ const libraryToMarkdown = (library: Library): string => {
   );
 
   const fields = {
+    Status: status && `${Statuses[status.name].title} (${status.reason})`,
     Links: joined([
       link("Home", library.homeUrl),
       link("Demo", library.demoUrl),
@@ -181,11 +196,10 @@ const libraryToMarkdown = (library: Library): string => {
       amount(github?.contributors, "contributors"),
     ]),
     NPM: joined([
+      npm?.version && `version ${npm.version}`,
       amount(npm?.downloads, "weekly downloads"),
       installSize !== null && `${filesize(installSize)} install size`,
-      amount(npms?.dependencies, "dependencies"),
-      npms && `${npms.quality}% quality`,
-      npms && `${npms.maintenance}% maintenance`,
+      amount(npm?.dependencies, "dependencies"),
     ]),
     Features: joined(features),
     Not: joined(missing),

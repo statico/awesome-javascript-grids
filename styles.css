@@ -153,6 +153,19 @@ table {
   color: var(--no);
 }
 
+/* Maintenance status. An active library has no color, as nothing is wrong. */
+
+.status {
+  --status: var(--muted-text);
+}
+.status.quiet,
+.status.unknown {
+  --status: light-dark(oklch(55.5% 0.13 66), oklch(82.8% 0.14 84));
+}
+.status.unmaintained {
+  --status: light-dark(oklch(50.5% 0.2 27.5), oklch(76% 0.13 21));
+}
+
 /* Buttons */
 
 .button {
@@ -406,8 +419,15 @@ table {
   font-size: 16px;
 }
 
+.toggle {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+}
+
 .results {
-  margin-left: 8px;
+  margin-left: 16px;
 }
 
 .long {
@@ -531,7 +551,7 @@ table {
   cursor: pointer;
 }
 
-.features-menu input {
+input[type="checkbox"] {
   flex: none;
   width: 16px;
   height: 16px;
@@ -545,12 +565,12 @@ table {
   transition: box-shadow 0.15s var(--ease);
 }
 
-.features-menu input:checked {
+input[type="checkbox"]:checked {
   border-color: var(--primary);
   background: var(--primary);
 }
 
-.features-menu input:checked::before {
+input[type="checkbox"]:checked::before {
   display: block;
   width: 14px;
   height: 14px;
@@ -559,7 +579,7 @@ table {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
 }
 
-.features-menu input:focus-visible {
+input[type="checkbox"]:focus-visible {
   border-color: var(--ring);
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
 }
@@ -763,10 +783,32 @@ table {
   color: var(--muted-text);
 }
 
+.card .status {
+  display: flex;
+  gap: 8px;
+  align-items: start;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--status) 10%, transparent);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.card .status .icon {
+  margin-top: 1px;
+  color: var(--status);
+  font-size: 14px;
+}
+
+.card .status strong {
+  color: var(--status);
+  font-weight: 600;
+}
+
 .metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px 48px;
+  gap: 4px 16px;
 }
 
 .metrics > * {
@@ -775,6 +817,12 @@ table {
   align-items: center;
   cursor: pointer;
   white-space: nowrap;
+}
+
+/* Versions such as 1.0.0-beta.12 are long. */
+.metrics span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .features {
@@ -896,12 +944,16 @@ table {
 }
 
 /* The metrics */
-.grid td:nth-child(-n + 6) {
+.grid td:nth-child(-n + 7) {
   text-align: right;
 }
 
 .grid td:not(:has(*)) {
   color: var(--muted-text);
+}
+
+.grid .status {
+  color: var(--status);
 }
 
 .grid td .icon {

@@ -16,7 +16,7 @@ const library: Library = {
   license: `License ${EVIL}`,
   revenueModel: `Revenue ${EVIL}`,
   frameworks: { react: true, vue: `https://example.com/vue${EVIL}` },
-  features: { sorting: `Premium ${EVIL}`, filtering: true, maintained: false },
+  features: { sorting: `Premium ${EVIL}`, filtering: true, accessible: false },
 };
 
 test("html escapes everything except HTML", () => {

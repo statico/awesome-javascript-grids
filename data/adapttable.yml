@@ -29,7 +29,6 @@ features:
   freezableCols: true
   headless: true
   i18n: true
-  maintained: true
   mergeCells: true
   openSource: true
   pagination: true

@@ -1,5 +1,5 @@
 import { type FeatureName, Features } from "./lib/features.ts";
-import { matches, SortOptions } from "./lib/sorting.ts";
+import { matches, resultsText, SortOptions } from "./lib/sorting.ts";
 
 // Makes the home page interactive. The build has already rendered every card
 // and table row in the default order, so this only moves, hides and labels
@@ -21,6 +21,7 @@ const cards = byId("cards");
 const table = byId("table");
 const rows = table.querySelector("tbody")!;
 const rowList = [...rows.children];
+const hideUnmaintained = byId<HTMLInputElement>("hide-unmaintained");
 const checkboxes = all<HTMLInputElement>("input[name=feature]");
 
 const items = all<HTMLElement>(".card").map((card, i) => ({
@@ -28,6 +29,7 @@ const items = all<HTMLElement>(".card").map((card, i) => ({
   row: rowList[i] as HTMLElement,
   github: { stars: Number(card.dataset.stars) },
   npm: { downloads: Number(card.dataset.downloads) },
+  status: { name: card.dataset.status! },
   license: card.dataset.license!,
   frameworks: card.dataset.frameworks!.split(" "),
   features: all<HTMLElement>("[data-feature]", card)
@@ -51,10 +53,15 @@ const update = () => {
   const features = checkboxes.filter((c) => c.checked).map((c) => c.value);
   const { title, fn } = SortOptions.find(({ key }) => key === state.sort)!;
 
-  let results = 0;
+  let shown = 0;
+  let hidden = 0; // Only because they are unmaintained
   for (const item of items.toSorted(fn)) {
-    const visible = matches(item, { ...state, features });
-    if (visible) results++;
+    const filters = { ...state, features, hideUnmaintained: false };
+    const isMatch = matches(item, filters);
+    filters.hideUnmaintained = hideUnmaintained.checked;
+    const visible = isMatch && matches(item, filters);
+    if (visible) shown++;
+    else if (isMatch) hidden++;
     item.card.hidden = item.row.hidden = !visible;
     cards.append(item.card);
     rows.append(item.row);
@@ -73,7 +80,7 @@ const update = () => {
   setLabel("license", state.license || "Any License");
   setLabel("sort", `Sort by ${title}`);
   byId<HTMLButtonElement>("reset").disabled = features.length === 0;
-  document.querySelector(".results")!.textContent = `${results} results`;
+  document.querySelector(".results")!.textContent = resultsText(shown, hidden);
 };
 
 document.addEventListener("click", (event) => {

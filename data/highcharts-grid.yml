@@ -20,7 +20,6 @@ features:
   editable: Pro feature
   filtering: true
   i18n: true
-  maintained: true
   pagination: true
   resizableCols: true
   responsive: true

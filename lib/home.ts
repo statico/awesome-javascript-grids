@@ -1,10 +1,17 @@
 import { type FeatureName, FeatureNames, Features } from "./features.ts";
-import { count, filesize } from "./format.ts";
+import { count, filesize, formatDate, formatMonth } from "./format.ts";
 import { FrameworkNames, FrameworkTitles } from "./frameworks.ts";
 import { html, raw } from "./html.ts";
 import { icon, type IconName, iconSprite } from "./icons.ts";
 import type { Library } from "./libraries.ts";
-import { isPremium, sortedFeatureNames, SortOptions } from "./sorting.ts";
+import {
+  isPremium,
+  isUnmaintained,
+  resultsText,
+  sortedFeatureNames,
+  SortOptions,
+} from "./sorting.ts";
+import { Statuses } from "./status.ts";
 
 // The home page. client.ts gives it life:
 //
@@ -39,8 +46,12 @@ export const homePage = (libraries: Library[], now: Date) =>
     <div class="content">
       ${filterBar(libraries)}
       <main>
-        <div class="cards" id="cards">${libraries.map(card)}</div>
-        <div class="table-scroll" id="table" hidden>${table(libraries)}</div>
+        <div class="cards" id="cards">
+          ${libraries.map((library) => card(library, now))}
+        </div>
+        <div class="table-scroll" id="table" hidden>
+          ${table(libraries, now)}
+        </div>
       </main>
     </div>
     <footer class="footer">
@@ -67,18 +78,11 @@ const githubCorner = raw(
   `<a class="github-corner" href="${REPO_URL}" aria-label="Open GitHub project"><svg width="80" height="80" viewBox="0 0 250 250"><path fill="#fff" d="M0 0l115 115h15l12 27 108 108V0z"/><path class="octo-arm" d="M128 109c-15-9-9-19-9-19 3-7 2-11 2-11-1-7 3-2 3-2 4 5 2 11 2 11-3 10 5 15 9 16"/><path d="M115 115s4 2 5 0l14-14c3-2 6-3 8-3-8-11-15-24 2-41 5-5 10-7 16-7 1-2 3-7 12-11 0 0 5 3 7 16 4 2 8 5 12 9s7 8 9 12c14 3 17 7 17 7-4 8-9 11-11 11 0 6-2 11-7 16-16 16-30 10-41 2 0 3-1 7-5 11l-12 11c-1 1 1 5 1 5z"/></svg></a>`,
 );
 
-const formatDate = (date: Date) =>
-  date.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
-
 // Filter bar
 
 const filterBar = (libraries: Library[]) => {
   const licenses = new Set(libraries.map(({ license }) => license));
+  const hidden = libraries.filter(isUnmaintained).length;
   return html`<nav class="filters">
     <div class="frameworks">
       ${shortAndLong("Show:", "Frameworks:")}${FrameworkNames.map(
@@ -117,7 +121,17 @@ const filterBar = (libraries: Library[]) => {
         ${viewButton("cards", "Cards view", true)}${viewButton("table", "Table view", false)}
       </div>
     </div>
-    <span class="results" role="status">${libraries.length} results</span>
+    <label class="toggle" data-tip="${Statuses.unmaintained.description}">
+      <input
+        type="checkbox"
+        id="hide-unmaintained"
+        autocomplete="off"
+        checked
+      />Hide unmaintained
+    </label>
+    <span class="results" role="status"
+      >${resultsText(libraries.length - hidden, hidden)}</span
+    >
   </nav>`;
 };
 
@@ -208,17 +222,16 @@ const viewButton = (
 
 // Cards
 
-type Metric = { value?: string | false; href?: string };
+type Metric = { value?: string | false; href?: string; tip?: string };
 
-const metricsOf = ({ npmPackage, github, npm, packagephobia, npms }: Library) =>
-  ({
+const metricsOf = (library: Library, now: Date) => {
+  const { npmPackage, github, npm, packagephobia, status } = library;
+  const version = npm?.version && `v${npm.version}`;
+  const lastActivity = status?.lastActivity;
+  return {
     stars: { value: github && count(github.stars), href: github?.url },
     downloads: { value: npm && count(npm.downloads), href: npm?.url },
     forks: { value: github && count(github.forks), href: github?.url },
-    quality: {
-      value: npms && `${npms.quality}%`,
-      href: npms && "https://npms.io/about",
-    },
     size: {
       value: packagephobia && formatSize(packagephobia.installSize),
       href: packagephobia?.url,
@@ -231,26 +244,34 @@ const metricsOf = ({ npmPackage, github, npm, packagephobia, npms }: Library) =>
       value: github && count(github.openIssues),
       href: github && `${github.url}/issues`,
     },
-    maintenance: {
-      value: npms && `${npms.maintenance}%`,
-      href: npms && "https://npms.io/about",
+    version: {
+      value: version,
+      tip: version && `${version} as of ${formatDate(now)}`,
+      href: npm && `${npm.url}?activeTab=versions`,
     },
     dependencies: {
-      value: npms && count(npms.dependencies),
+      value: npm?.dependencies !== undefined && count(npm.dependencies),
       href: `https://www.npmjs.com/package/${npmPackage}?activeTab=dependencies`,
     },
-  }) satisfies Record<string, Metric>;
+    activity: {
+      value: lastActivity && formatMonth(lastActivity),
+      tip:
+        lastActivity && `Last commit or release on ${formatDate(lastActivity)}`,
+      href: github ? `${github.url}/commits` : npm?.url,
+    },
+  } satisfies Record<string, Metric>;
+};
 
 const formatSize = (bytes: number | null) =>
   bytes === null ? "?? KB" : filesize(bytes);
 
-const card = (library: Library) => {
-  const { title, homeUrl, demoUrl, github, githubRepo, npm } = library;
-  const m = metricsOf(library);
+const card = (library: Library, now: Date) => {
+  const { title, homeUrl, demoUrl, github, githubRepo, npm, status } = library;
+  const m = metricsOf(library, now);
   const frameworks = FrameworkNames.filter((name) => library.frameworks[name]);
   const sourceUrl =
     github?.url ?? (githubRepo && `https://github.com/${githubRepo}`);
-  return html`<article class="card" data-frameworks="${frameworks.join(" ")}" data-license="${library.license}" data-stars="${github?.stars ?? 0}" data-downloads="${npm?.downloads ?? 0}">
+  return html`<article class="card" data-frameworks="${frameworks.join(" ")}" data-license="${library.license}" data-stars="${github?.stars ?? 0}" data-downloads="${npm?.downloads ?? 0}" data-status="${status?.name}"${isUnmaintained(library) && raw(" hidden")}>
 <div class="card-title"><h3><a${href(homeUrl)} id="card-${library.id}">${title}</a></h3>
 <div class="card-frameworks">${frameworks.map((name) => {
     const url = library.frameworks[name];
@@ -260,17 +281,26 @@ const card = (library: Library) => {
       : `Built-in support for ${FrameworkTitles[name]}`;
     return html`<a${href(isThirdParty ? url : homeUrl)}${isThirdParty && raw(' class="third-party"')} aria-label="${label}" data-tip>${icon(name)}</a>`;
   })}</div></div>
+${
+  status &&
+  status.name !== "active" &&
+  html`<p class="status ${status.name}">
+    ${icon(status.name)}<span
+      ><strong>${Statuses[status.name].title}.</strong> ${status.reason}.</span
+    >
+  </p>`
+}
 <p class="card-description">${library.description}</p>
 <div class="metrics">
 ${metric("star", m.stars, "%s stars on GitHub")}
 ${metric("download", m.downloads, "%s downloads on NPM in the last week")}
 ${metric("fork", m.forks, "%s forks on GitHub")}
-${metric("award", m.quality, "Quality score: %s")}
 ${metric("package", m.size, "Package install size is %s")}
 ${metric("users", m.contributors, "%s contributors on GitHub")}
 ${metric("issue", m.issues, "%s open issues on GitHub")}
-${metric("wrench", m.maintenance, "Maintenance score: %s")}
-${metric("database", m.dependencies, "%s dependencies")}
+${metric("version", m.version, "Version: %s")}
+${metric("dependencies", m.dependencies, "%s dependencies")}
+${metric("history", m.activity, "Last commit or release: %s")}
 </div>
 <ul class="features">${sortedFeatureNames(library.features).map((name) =>
     feature(name, library.features[name]),
@@ -286,8 +316,12 @@ const href = (url: string | null) => url && html` href="${url}"`;
 const linkButton = (url: string | null, text: string) =>
   url && html`<a class="button outline" href="${url}">${text}</a>`;
 
-const metric = (name: IconName, { value, href }: Metric, title: string) => {
-  const label = title.replace("%s", value || "unknown");
+const metric = (
+  name: IconName,
+  { value, href, tip }: Metric,
+  title: string,
+) => {
+  const label = tip || title.replace("%s", value || "unknown");
   const content = html`${icon(name)}<span>${value || "n/a"}</span>`;
   return value && href
     ? html`<a href="${href}" aria-label="${label}" data-tip>${content}</a>`
@@ -319,7 +353,7 @@ const markOf = (name: FeatureName, value?: boolean | string) => {
 
 // Table. The rows are in the same order as the cards.
 
-const table = (libraries: Library[]) =>
+const table = (libraries: Library[], now: Date) =>
   html`<table class="grid">
     <thead>
       <tr>
@@ -329,6 +363,8 @@ const table = (libraries: Library[]) =>
         ${metricHeading("package", "Size", "Package Install Size")}
         ${metricHeading("fork", "Forks", "GitHub Forks")}
         ${metricHeading("issue", "Issues", "Open GitHub Issues")}
+        ${metricHeading("version", "Version", `Latest NPM version as of ${formatDate(now)}`)}
+        ${metricHeading("history", "Status", "Is it still maintained?")}
         ${FeatureNames.map(
           (name) =>
             html`<th class="feature">
@@ -341,7 +377,7 @@ const table = (libraries: Library[]) =>
       </tr>
     </thead>
     <tbody>
-      ${libraries.map(row)}
+      ${libraries.map((library) => row(library, now))}
     </tbody>
   </table>`;
 
@@ -352,26 +388,37 @@ const metricHeading = (name: IconName, title: string, tip: string) =>
     </div>
   </th>`;
 
-const row = (library: Library) => {
-  const { stars, downloads, size, forks, issues } = metricsOf(library);
-  return html`<tr><th scope="row"><a${href(library.homeUrl)}>${library.title}</a></th>${[
+const row = (library: Library, now: Date) => {
+  const { stars, downloads, size, forks, issues, version } = metricsOf(
+    library,
+    now,
+  );
+  const { status } = library;
+  return html`<tr${isUnmaintained(library) && raw(" hidden")}><th scope="row"><a${href(library.homeUrl)}>${library.title}</a></th>${[
     stars,
     downloads,
     size,
     forks,
     issues,
+    version,
   ].map(
     ({ value, href }) =>
       html`<td>${value ? html`<a href="${href}">${value}</a>` : "n/a"}</td>`,
-  )}${FeatureNames.map((name) => {
-    const mark = markOf(name, library.features[name]);
-    return mark
-      ? html`<td data-tip="${mark.note}">
-          <svg class="icon ${mark.icon}" role="img" aria-label="${mark.label}">
-            <use href="#i-${mark.icon}" />
-          </svg>
-        </td>`
-      : raw("<td></td>");
-  })}</tr>
+  )}<td${status && html` data-tip="${status.reason}"`}>${status && html`<span class="status ${status.name}">${Statuses[status.name].title}</span>`}</td>${FeatureNames.map(
+    (name) => {
+      const mark = markOf(name, library.features[name]);
+      return mark
+        ? html`<td data-tip="${mark.note}">
+            <svg
+              class="icon ${mark.icon}"
+              role="img"
+              aria-label="${mark.label}"
+            >
+              <use href="#i-${mark.icon}" />
+            </svg>
+          </td>`
+        : raw("<td></td>");
+    },
+  )}</tr>
 `;
 };

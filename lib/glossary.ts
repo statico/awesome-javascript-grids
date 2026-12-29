@@ -1,31 +1,46 @@
 import { FeatureNames, Features } from "./features.ts";
+import { Statuses } from "./status.ts";
 
-type Term = { title: string; description: string };
+type Section = {
+  title: string;
+  terms: { title: string; description: string }[];
+};
 
-export const FeatureTerms: Term[] = FeatureNames.map((name) => Features[name]);
-
-export const MetricTerms: Term[] = [
+export const Glossary: Section[] = [
+  { title: "Features", terms: FeatureNames.map((name) => Features[name]) },
+  { title: "Maintenance status", terms: Object.values(Statuses) },
   {
-    title: "Popularity",
-    description:
-      "GitHub stars plus weekly NPM downloads. This is the default sort order.",
-  },
-  {
-    title: "Weekly Downloads",
-    description: "How many times NPM served the package in the last week.",
-  },
-  {
-    title: "Install Size",
-    description:
-      "Disk space used by the package and all of its dependencies after installation, from Package Phobia. This is not the size of a browser bundle.",
-  },
-  {
-    title: "Quality Score",
-    description: "The overall npms.io score for the package, as a percentage.",
-  },
-  {
-    title: "Maintenance Score",
-    description:
-      "The npms.io maintenance score for the package, as a percentage.",
+    title: "Metrics",
+    terms: [
+      {
+        title: "Popularity",
+        description:
+          "GitHub stars plus weekly NPM downloads. This is the default sort order.",
+      },
+      {
+        title: "Weekly Downloads",
+        description: "How many times NPM served the package in the last week.",
+      },
+      {
+        title: "Install Size",
+        description:
+          "Disk space used by the package and all of its dependencies after installation, from Package Phobia. This is not the size of a browser bundle.",
+      },
+      {
+        title: "Version",
+        description:
+          "The latest version on NPM when this site was built, which happens once a week. Run npm view <package> version for the current one.",
+      },
+      {
+        title: "Dependencies",
+        description:
+          "How many other packages the NPM package depends on directly. Peer dependencies, such as a framework, do not count.",
+      },
+      {
+        title: "Last activity",
+        description:
+          "The last commit to the default branch on GitHub, or the last NPM release, whichever is newer.",
+      },
+    ],
   },
 ];

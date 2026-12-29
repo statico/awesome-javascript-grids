@@ -29,6 +29,20 @@ These are the steps a maintainer follows when acting on an issue.
 
 All library descriptions are adapted from each package's home page. Keep the YAML `description` to 300 characters or fewer; the build enforces this.
 
+## Maintenance status
+
+Every build works out whether each library is still maintained, from GitHub and npm. Do not write it in the YAML file. The rules are in `lib/status.ts`, and visitors can read them in the [glossary](https://jsgrids.statico.io/glossary).
+
+- **Unmaintained:** at least one of these is true. The site hides these libraries by default and lists them last.
+  - The GitHub repository is archived, and there was no npm release after that.
+  - The last commit to the default branch and the last npm release are both at least three years old.
+  - The project itself says that it is no longer maintained. Only a person can see this, so add `unmaintained: <URL of the statement>` to the YAML file.
+- **Quiet:** the last commit or npm release is one to three years old.
+- **Unknown:** there is no public repository or npm package to take dates from, or GitHub or npm did not answer.
+- **Active:** everything else.
+
+The build also warns about a deprecated npm package, a repository that has moved, and a library that is listed under "No framework" although its npm package needs one.
+
 ## Local development
 
 See [Running locally](README.md#running-locally). `bun test` runs the tests, and `bun fmt` formats the code. To check the types, run `bun install` once, and then `bun check`.

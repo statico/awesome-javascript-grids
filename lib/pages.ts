@@ -1,10 +1,11 @@
 import { join } from "node:path";
-import { FeatureTerms, MetricTerms } from "./glossary.ts";
+import { Glossary } from "./glossary.ts";
 import { homePage } from "./home.ts";
 import { html, type Html, raw } from "./html.ts";
 import type { Library } from "./libraries.ts";
 import { type Page, Pages, SITE_URL } from "./site.ts";
-import { SortOptions } from "./sorting.ts";
+import { SortOptions, unmaintainedLast } from "./sorting.ts";
+import { Statuses } from "./status.ts";
 
 export const renderPages = async (
   libraries: Library[],
@@ -32,7 +33,10 @@ export const renderPages = async (
         url: homeUrl ?? undefined,
       })),
     }),
-    "list.html": render(Pages.list, listPage(libraries)),
+    "list.html": render(
+      Pages.list,
+      listPage(libraries.toSorted(unmaintainedLast)),
+    ),
     "glossary.html": render(Pages.glossary, glossaryPage),
   };
 };
@@ -103,6 +107,9 @@ const document = (page: Page, body: Html, css: string, jsonLd: Html) => {
             .theme-toggle {
               display: none;
             }
+            .card[hidden] {
+              display: flex !important;
+            }
           </style></noscript
         >
         ${jsonLd}
@@ -163,6 +170,7 @@ const listPage = (libraries: Library[]) =>
           <tr>
             <th>Name</th>
             <th>ID</th>
+            <th>Status</th>
             <th>Source</th>
             <th>Home</th>
             <th>Demo</th>
@@ -172,10 +180,20 @@ const listPage = (libraries: Library[]) =>
         </thead>
         <tbody>
           ${libraries.map(
-            ({ id, title, homeUrl, demoUrl, github, npm, packagephobia }) =>
+            ({
+              id,
+              title,
+              status,
+              homeUrl,
+              demoUrl,
+              github,
+              npm,
+              packagephobia,
+            }) =>
               html`<tr>
                 <td>${title}</td>
                 <td>${id}</td>
+                <td>${status && Statuses[status.name].title}</td>
                 ${[
                   github?.url,
                   homeUrl,
@@ -201,23 +219,21 @@ const listPage = (libraries: Library[]) =>
     </p>
   </div>`;
 
-const terms = (items: typeof FeatureTerms) =>
-  html`<dl>
-    ${items.map(
-      ({ title, description }) =>
-        html`<div>
-          <dt>${title}</dt>
-          <dd>${description}</dd>
-        </div> `,
-    )}
-  </dl>`;
-
 const glossaryPage = html`<div class="page glossary">
   ${pageNav}
   <h1>Glossary</h1>
   <p class="intro">${Pages.glossary.description}</p>
-  <h2>Features</h2>
-  ${terms(FeatureTerms)}
-  <h2>Metrics</h2>
-  ${terms(MetricTerms)}
+  ${Glossary.map(
+    (section) =>
+      html`<h2>${section.title}</h2>
+        <dl>
+          ${section.terms.map(
+            ({ title, description }) =>
+              html`<div>
+                <dt>${title}</dt>
+                <dd>${description}</dd>
+              </div> `,
+          )}
+        </dl>`,
+  )}
 </div>`;

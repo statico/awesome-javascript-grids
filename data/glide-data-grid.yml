@@ -24,7 +24,6 @@ features:
   freezableCols: true
   headless: false
   i18n: true
-  maintained: true
   mergeCells: Partial (column spanning but not row spanning)
   openSource: true
   pagination: false

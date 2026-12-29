@@ -1,8 +1,19 @@
 import { Http, HttpError } from "./http.ts";
 import type { Library } from "./libraries.ts";
+import { statusOf } from "./status.ts";
 
-type Repo = { name: string } & NonNullable<Library["github"]>;
-type Npms = NonNullable<Library["npms"]>;
+type Repo = { name: string } & NonNullable<Library["github"]> & {
+    archivedAt: string | null;
+    lastCommit: string | null;
+  };
+type Package = {
+  version: string;
+  lastRelease: string;
+  dependencies: number;
+  /** The frameworks that people must install themselves. */
+  needs: string[];
+  deprecated?: string;
+};
 
 // Both are well below the API limits. Bigger GraphQL queries risk a timeout.
 const REPOS_PER_QUERY = 50;
@@ -11,6 +22,7 @@ const PACKAGES_PER_REQUEST = 100;
 export const addStats = async (
   http: Http,
   libraries: Library[],
+  now = new Date(),
 ): Promise<Library[]> => {
   const repoNames = libraries.flatMap((l) => l.githubRepo ?? []);
   const packages = libraries.flatMap((l) => l.npmPackage ?? []);
@@ -22,16 +34,16 @@ export const addStats = async (
     );
   }
 
-  const [[repos, contributors], downloads, installSizes, npms] =
+  const [[repos, contributors], downloads, installSizes, npmPackages] =
     await Promise.all([
       getRepos(http, repoNames).then(async (repos) => {
-        requireSome(http, "github", repoNames, repos);
+        requireSome(http, "repos", repoNames, repos);
         const names = [...repos.values()].flatMap((r) => r?.name ?? []);
         return [repos, await getContributors(http, names)] as const;
       }),
       getDownloads(http, packages),
       getInstallSizes(http, packages),
-      getNpms(http, packages),
+      getPackages(http, packages),
     ]);
 
   requireSome(http, "npm", packages, downloads);
@@ -40,18 +52,33 @@ export const addStats = async (
     const { id, githubRepo, npmPackage } = library;
     const result = { ...library };
 
-    const repo = githubRepo ? repos.get(githubRepo) : undefined;
+    const repo = githubRepo ? repos.get(githubRepo) : null;
+    const pkg = npmPackage ? npmPackages.get(npmPackage) : null;
+    const warn = (problem: string) =>
+      console.warn(`data/${id}.yml: ${problem}`);
+
+    result.status = statusOf(
+      {
+        unmaintained: library.unmaintained,
+        archivedAt: repo?.archivedAt,
+        lastCommit: repo?.lastCommit,
+        lastRelease: pkg?.lastRelease,
+        incomplete: repo === undefined || pkg === undefined,
+      },
+      now,
+    );
+
     if (repo) {
-      const { name, ...stats } = repo;
+      const { name, archivedAt, lastCommit, ...stats } = repo;
       result.github = {
         ...stats,
         contributors: contributors.get(name) ?? undefined,
       };
       if (name !== githubRepo) {
-        console.warn(`data/${id}.yml: ${githubRepo} has moved to ${name}`);
+        warn(`${githubRepo} has moved to ${name}`);
       }
-    } else if (repo === null) {
-      console.warn(`data/${id}.yml: ${githubRepo} is not on GitHub`);
+    } else if (githubRepo && repo === null) {
+      warn(`${githubRepo} is not on GitHub`);
     }
 
     if (npmPackage) {
@@ -60,6 +87,8 @@ export const addStats = async (
         result.npm = {
           url: `https://www.npmjs.com/package/${npmPackage}`,
           downloads: count,
+          version: pkg?.version,
+          dependencies: pkg?.dependencies,
         };
       }
 
@@ -68,7 +97,15 @@ export const addStats = async (
         installSize: installSizes.get(npmPackage) ?? null,
       };
 
-      result.npms = npms.get(npmPackage) ?? undefined;
+      if (pkg === null) warn(`${npmPackage} is not on npm`);
+      if (pkg?.deprecated) {
+        warn(`${npmPackage} is deprecated: ${pkg.deprecated}`);
+      }
+      if (library.frameworks.vanilla === true && pkg?.needs.length) {
+        warn(
+          `says that it needs no framework, but ${npmPackage} needs ${pkg.needs.join(" and ")}`,
+        );
+      }
     }
     return result;
   });
@@ -98,14 +135,15 @@ const github = (http: Http, path: string, init: RequestInit = {}) =>
   });
 
 const getRepos = (http: Http, names: string[]) =>
-  http.cached<Repo>("github", names, REPOS_PER_QUERY, async (batch) => {
+  http.cached<Repo>("repos", names, REPOS_PER_QUERY, async (batch) => {
     const fields = batch.map((repo, i) => {
       const [owner, name] = repo.split("/").map((s) => JSON.stringify(s));
       return `r${i}: repository(owner: ${owner}, name: ${name}) { ...stats }`;
     });
     const query = `{ ${fields.join("\n")} }
       fragment stats on Repository {
-        nameWithOwner url stargazerCount forkCount
+        nameWithOwner url stargazerCount forkCount archivedAt
+        defaultBranchRef { target { ... on Commit { committedDate } } }
         issues(states: OPEN) { totalCount }
         pullRequests(states: OPEN) { totalCount }
       }`;
@@ -136,6 +174,8 @@ const getRepos = (http: Http, names: string[]) =>
           forks: repo.forkCount,
           // The REST API and the GitHub site count pull requests as issues.
           openIssues: repo.issues.totalCount + repo.pullRequests.totalCount,
+          archivedAt: repo.archivedAt,
+          lastCommit: repo.defaultBranchRef?.target.committedDate ?? null,
         });
       } else if (missing.has(`r${i}`)) {
         repos.set(name, null);
@@ -210,19 +250,35 @@ const getInstallSizes = (http: Http, names: string[]) =>
     }
   });
 
-const getNpms = (http: Http, names: string[]) =>
-  http.cached<Npms>("npms", names, 1, async ([name]) => {
+const FRAMEWORK_PACKAGE =
+  /^(react|vue|@angular\/core|svelte|solid-js|ember-source|jquery)$/;
+
+const getPackages = (http: Http, names: string[]) =>
+  http.cached<Package>("registry", names, 1, async ([name]) => {
     const data = await getJson(
       http,
-      `https://api.npms.io/v2/package/${encodeURIComponent(name)}`,
+      `https://registry.npmjs.org/${name.replace("/", "%2f")}`,
     );
-    const scores = data?.score && {
-      quality: Math.ceil(data.score.final * 100),
-      maintenance: Math.ceil(data.score.detail.maintenance * 100),
-      dependencies: Object.keys(data.collected?.metadata?.dependencies ?? {})
-        .length,
+    const version = data?.["dist-tags"]?.latest;
+    const latest = data?.versions?.[version];
+    if (!latest) return new Map([[name, null]]);
+
+    const isOptional = (peer: string) =>
+      latest.peerDependenciesMeta?.[peer]?.optional;
+    const pkg: Package = {
+      version,
+      // The latest version is not always the newest: think of patches to old ones.
+      lastRelease: Object.keys(data.versions)
+        .map((v) => data.time[v] ?? "")
+        .sort()
+        .at(-1)!,
+      dependencies: Object.keys(latest.dependencies ?? {}).length,
+      needs: Object.keys(latest.peerDependencies ?? {}).filter(
+        (peer) => FRAMEWORK_PACKAGE.test(peer) && !isOptional(peer),
+      ),
+      deprecated: latest.deprecated || undefined,
     };
-    return new Map([[name, scores ?? null]]);
+    return new Map([[name, pkg]]);
   });
 
 /** Resolves to null if the URL does not exist. */

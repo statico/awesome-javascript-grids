@@ -87,13 +87,6 @@ const features = {
     abbreviation: "i18n",
     description: "Has features for internationalization and localization.",
   },
-  maintained: {
-    title: "Maintained",
-    abbreviation: "Mnt",
-    description:
-      "Whether this library is under active development, or has recently-fixed bugs, or is so wonderfully stable that it doesn't need maintenance.",
-    important: true,
-  },
   mergeCells: {
     title: "Merge Cells",
     abbreviation: "Merge",
