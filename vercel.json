@@ -3,7 +3,7 @@
   "git": { "deploymentEnabled": false },
   "framework": null,
   "installCommand": "",
-  "buildCommand": "bunx bun@1.4.4 build.ts",
+  "buildCommand": "bun build.ts",
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
