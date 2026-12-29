@@ -23,7 +23,7 @@ Entries that were listed before this rule are grandfathered. If your library doe
 These are the steps a maintainer follows when acting on an issue.
 
 1. Skim `lib/features.ts` to learn the feature flags so you can describe the library's capabilities accurately.
-2. Add or edit a YAML file in `data/` — see the existing files for the schema (title, home URL, GitHub repo, npm package, license, supported frameworks, resources for AI agents, and features). This powers the interactive site.
+2. Add or edit a YAML file in `data/`. The fields and their rules are in `lib/libraries.ts`, and the comment at the top of each file points there, so keep it when you copy a file. This powers the interactive site.
 3. Add or update the library's entry in `README.md` by hand, keeping the list alphabetical. Separate the link and description with a dash, start the description with an uppercase letter, and end it with a period.
 4. Commit, referencing the issue so it closes.
 
