@@ -1,8 +1,8 @@
 title: Wijmo FlexGrid
 homeUrl: https://developer.mescius.com/wijmo/flexgrid-javascript-data-grid
 demoUrl: https://developer.mescius.com/wijmo/demos/Grid/Overview/purejs
-githubRepo:
-npmPackage: "@grapecity/wijmo.all"
+githubRepo: null
+npmPackage: "@mescius/wijmo.grid"
 license: Custom License
 revenueModel: Commercial License
 description: >

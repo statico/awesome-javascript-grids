@@ -3,8 +3,8 @@ homeUrl: https://clusterize.js.org/
 demoUrl: https://clusterize.js.org/
 githubRepo: NeXTs/Clusterize.js
 npmPackage: clusterize.js
-license: GPLv3 or Commercial License
-revenueModel: Free for Personal Use
+license: MIT License
+revenueModel: Free
 description: >
   A fast, tiny plugin for vanilla JavaScript to display large data sets easily.
 frameworks:
@@ -39,5 +39,6 @@ features:
   serverSide: false
   sorting: false
   trees: false
+  typescript: Third-party types available via DefinitelyTyped
   xlsxExport: false
   virtualization: true

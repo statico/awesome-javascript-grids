@@ -1,15 +1,15 @@
 title: DevExtreme
 homeUrl: https://js.devexpress.com/Overview/DataGrid/
 demoUrl: https://js.devexpress.com/Demos/WidgetsGallery/Demo/DataGrid/Overview/jQuery/Light/
-githubRepo: null
-npmPackage: null
+githubRepo: DevExpress/DevExtreme
+npmPackage: devextreme
 license: Custom License
 revenueModel: Free for Personal Use
 description: >
   A JavaScript data grid with server-side filtering, paging, sorting, grouping, and summary computations for large datasets.
 frameworks:
   vanilla: true
-  react: https://devexpress.github.io/devextreme-reactive/react/grid/
+  react: true
   angular: true
   vue: true
 features:
@@ -27,7 +27,7 @@ features:
   freezableCols: true
   i18n: true
   mergeCells: false
-  openSource: false
+  openSource: true
   pagination: true
   pdfExport: true
   pivots: Separate component, see https://js.devexpress.com/Documentation/Guide/UI_Components/PivotGrid

@@ -80,7 +80,7 @@
 - [Sensei Grid](https://datazenit.com/static/sensei-grid/examples/index.html) - Simple data grid library written in JavaScript.
 - [shadcn-table](https://tablecn.com) - A powerful shadcn table component with server-side sorting, filtering, and pagination.
 - [shadcn/ui Data Table](https://ui.shadcn.com/docs/components/data-table) - Powerful table and datagrids built using TanStack Table with shadcn/ui components.
-- [SlickGrid](https://slickgrid.net/) - An open-source, client-side JavaScript grid control that binds to an external data source and is compatible with a wide range of data-centric frameworks.
+- [SlickGrid](https://github.com/6pac/SlickGrid) - An open-source, client-side JavaScript grid control that binds to an external data source and is compatible with a wide range of data-centric frameworks.
 - [Smart.Grid](https://www.htmlelements.com/docs/grid/) - A Data Grid component which displays tabular data.
 - [snowtable](https://github.com/snowpact/snowtable) - Ultra-light React data table wrapping TanStack Table and TanStack Query behind a uniform client/server API.
 - [SpreadJS](https://developer.mescius.com/spreadjs) - An Excel-like JavaScript spreadsheet component with no dependency on Excel, for building financial, scientific, and business applications.
@@ -89,7 +89,7 @@
 - [SyncFusion DataGrid](https://www.syncfusion.com/javascript-ui-controls/js-data-grid) - HTML5/JavaScript Grid/DataGrid is a feature-rich control for displaying data in a tabular format.
 - [TablixJS](https://github.com/ivkeapp/TablixJS) - A lightweight, dependency-free JavaScript library for building powerful, responsive data tables.
 - [Tabulator](http://tabulator.info/) - An interactive table library that builds tables from HTML tables, JavaScript arrays, AJAX sources, or JSON data.
-- [TanStack Table](https://tanstack.com/table/latest) - Headless UI for building powerful tables & datagrids for React, Solid, Vue, Svelte and TS/JS.
+- [TanStack Table](https://tanstack.com/table/latest) - Headless UI for building powerful tables & datagrids for React, Vue, Angular, Solid, Svelte, Lit, Ember and TS/JS.
 - [TOAST UI Grid](https://nhn.github.io/tui.grid/latest/) - A powerful widget which allows you to visualize and edit data via its table representation.
 - [Toolbox Grid](https://toolboxjs.com) - A zero-dependency, framework-agnostic data grid web component with virtualization, sorting, filtering, editing, and 20+ plugins.
 - [Univer](https://univer.ai) - An isomorphic, full-stack framework for creating and editing spreadsheets, documents, and presentations.
@@ -98,8 +98,8 @@
 - [VisActor VTable](https://visactor.io/vtable) - A high-performance grid component for multidimensional data analysis and tabular visualization.
 - [w2ui](http://w2ui.com/) - A modern and intuitive JavaScript UI library for building rich data-driven web applications.
 - [Webix Grid](https://grid.webix.com) - A JavaScript data grid with a rich API and extensive customization options.
-- [Wijmo FlexGrid](https://www.grapecity.com/wijmo/flexgrid-javascript-data-grid) - A JavaScript data grid component with editing, sorting, filtering, grouping, and Excel-style features, with support for major frameworks.
-- [Wijmo Grid](https://www.grapecity.com/wijmo) - Enterprise-grade JavaScript data grid component by GrapeCity.
+- [Wijmo FlexGrid](https://developer.mescius.com/wijmo/flexgrid-javascript-data-grid) - A JavaScript data grid component with editing, sorting, filtering, grouping, and Excel-style features, with support for major frameworks.
+- [Wijmo Grid](https://developer.mescius.com/wijmo) - Enterprise-grade JavaScript data grid component by GrapeCity.
 - [ZingGrid](https://www.zinggrid.com/) - A JavaScript Web Component data grid and table library built with ES6 and native web components.
 
 ## Motivation

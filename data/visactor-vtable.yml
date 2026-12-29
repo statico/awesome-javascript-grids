@@ -34,5 +34,6 @@ features:
   rowSelection: true
   sorting: true
   trees: true
+  typescript: true
   xlsxExport: true
   virtualization: true

@@ -96,7 +96,7 @@ const features = {
     title: "Open-source",
     abbreviation: "OSS",
     description:
-      "Whether the source for this library is hosting in an online version control system.",
+      "The source code is public. The license can still limit how you may use it.",
     important: true,
   },
   pagination: {

@@ -2,7 +2,7 @@ title: SVAR DataGrid
 homeUrl: https://svar.dev/svelte/datagrid/
 demoUrl: https://docs.svar.dev/svelte/grid/samples/#/base/willow
 githubRepo: svar-widgets/grid
-npmPackage: wx-svelte-grid
+npmPackage: "@svar-ui/svelte-grid"
 license: MIT License
 revenueModel: Free
 description: >
@@ -32,5 +32,6 @@ features:
   serverSide: true
   sorting: true
   trees: true
+  typescript: true
   xlsxExport: true
   virtualization: true

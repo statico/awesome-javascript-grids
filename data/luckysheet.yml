@@ -42,5 +42,6 @@ features:
   serverSide: false
   sorting: true
   trees: false
+  typescript: false
   xlsxExport: With the Luckyexcel plugin
   virtualization: true

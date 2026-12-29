@@ -2,7 +2,7 @@ title: TablixJS
 homeUrl: https://github.com/ivkeapp/TablixJS
 demoUrl: null
 githubRepo: ivkeapp/TablixJS
-npmPackage: null
+npmPackage: tablixjs
 license: MIT License
 revenueModel: Free
 description: >
@@ -11,6 +11,8 @@ description: >
   external dependencies.
 frameworks:
   vanilla: true
+  react: true
+  jquery: true
 features:
   accessible: false
   copyPaste: false
@@ -39,6 +41,6 @@ features:
   serverSide: true
   sorting: true
   trees: false
-  typescript: false
+  typescript: true
   xlsxExport: false
   virtualization: false

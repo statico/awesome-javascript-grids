@@ -1,7 +1,7 @@
 title: SyncFusion DataGrid
 homeUrl: https://www.syncfusion.com/javascript-ui-controls/js-data-grid
 demoUrl: https://ej2.syncfusion.com/demos/#/material/grid/grid-overview.html
-githubRepo: syncfusion/ej2-grids
+githubRepo: syncfusion/ej2-javascript-ui-controls
 npmPackage: "@syncfusion/ej2-grids"
 license: Custom License
 revenueModel: Commercial License
@@ -14,6 +14,7 @@ frameworks:
   react: true
   angular: true
   vue: true
+  vanilla: true
 features:
   accessible: true
   copyPaste: false
@@ -42,5 +43,6 @@ features:
   serverSide: true
   sorting: true
   trees: false
+  typescript: true
   xlsxExport: true
   virtualization: true

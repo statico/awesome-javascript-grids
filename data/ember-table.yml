@@ -3,7 +3,7 @@ homeUrl: https://opensource.addepar.com/ember-table
 demoUrl: https://opensource.addepar.com/ember-table/
 githubRepo: Addepar/ember-table
 npmPackage: ember-table
-license: MIT License
+license: BSD-3-Clause License
 revenueModel: Free
 description: >
   An addon to support large data set and a number of features around table.
@@ -39,5 +39,6 @@ features:
   serverSide: false
   sorting: true
   trees: true
+  typescript: true
   xlsxExport: false
   virtualization: false

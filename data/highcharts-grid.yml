@@ -29,3 +29,4 @@ features:
   theming: true
   typescript: true
   virtualization: true
+  openSource: true

@@ -38,5 +38,6 @@ features:
   serverSide: true
   sorting: true
   trees: "With limited levels of depth"
+  typescript: Third-party types available via DefinitelyTyped
   xlsxExport: true
   virtualization: true

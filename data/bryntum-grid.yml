@@ -2,9 +2,9 @@ title: Bryntum Grid
 homeUrl: https://www.bryntum.com/products/grid/
 demoUrl: https://www.bryntum.com/examples/grid/
 githubRepo: null
-npmPackage: null
-license: Custom License
-revenueModel: Commercial with Trial
+npmPackage: "@bryntum/grid-community"
+license: MIT (Community Edition) or Commercial License
+revenueModel: Free Community Edition and Paid Editions
 description: >
   A high-performance table component built with pure JavaScript that works with any framework.
 frameworks:
@@ -40,5 +40,6 @@ features:
   serverSide: true
   sorting: true
   trees: true
+  typescript: true
   xlsxExport: true
   virtualization: true

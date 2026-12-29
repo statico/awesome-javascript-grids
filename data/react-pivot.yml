@@ -39,5 +39,6 @@ features:
   serverSide: false
   sorting: false
   trees: false
+  typescript: false
   xlsxExport: false
   virtualization: false
