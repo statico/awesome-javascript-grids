@@ -3,7 +3,7 @@
 > Spreadsheet and data grid libraries for the web's major JavaScript frameworks.
 
 <div align="center">
-  <a href="https://jsgrids.statico.io"><img src="https://github.com/user-attachments/assets/16e159b1-fa27-4237-89c7-600f3aeaa250" width="600" alt="Screenshot of the Awesome JavaScript Grids web interface" /></a>
+  <a href="https://jsgrids.statico.io"><img src=".github/screenshot.png" width="600" alt="Screenshot of the Awesome JavaScript Grids web interface" /></a>
 </div>
 
 > [!TIP]
