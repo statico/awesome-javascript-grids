@@ -2,8 +2,10 @@ import { join } from "node:path";
 import { Glossary } from "./glossary.ts";
 import { homePage } from "./home.ts";
 import { html, type Html, raw } from "./html.ts";
+import { iconSprite } from "./icons.ts";
+import { footer, topBar } from "./layout.ts";
 import type { Library } from "./libraries.ts";
-import { type Page, Pages, SITE_URL } from "./site.ts";
+import { type Page, Pages, REPO_URL, SITE_URL } from "./site.ts";
 import { SortOptions, unmaintainedLast } from "./sorting.ts";
 import { Statuses } from "./status.ts";
 
@@ -115,7 +117,7 @@ const document = (page: Page, body: Html, css: string, jsonLd: Html) => {
         ${jsonLd}
       </head>
       <body>
-        ${body}
+        ${iconSprite}${topBar(page)}${body}${footer}
       </body>
     </html> `;
 };
@@ -153,15 +155,8 @@ const jsonLd = (page: Page, now: Date, mainEntity?: object) => {
   </script>`;
 };
 
-const pageNav = html`<nav class="page-nav">
-  ${[...Object.values(Pages), { path: "/llms.txt", name: "llms.txt" }].map(
-    ({ path, name }) => html`<a href="${path}">${name}</a>`,
-  )}
-</nav>`;
-
 const listPage = (libraries: Library[]) =>
   html`<div class="page">
-    ${pageNav}
     <h1>All Libraries</h1>
     <h2>Links</h2>
     <div class="table-scroll">
@@ -213,14 +208,11 @@ const listPage = (libraries: Library[]) =>
     <p>
       To compare features, licenses, and popularity, use the
       <a href="/">searchable list</a>. To add or correct a library, see the
-      <a href="https://github.com/statico/awesome-javascript-grids#contributing"
-        >contributing guide</a
-      >.
+      <a href="${REPO_URL}#contributing">contributing guide</a>.
     </p>
   </div>`;
 
 const glossaryPage = html`<div class="page glossary">
-  ${pageNav}
   <h1>Glossary</h1>
   <p class="intro">${Pages.glossary.description}</p>
   ${Glossary.map(

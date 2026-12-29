@@ -67,8 +67,7 @@ Information on each library lives in `data/` and is parsed in `lib/libraries.ts`
 
 - [Bun](https://bun.com/) runs a TypeScript build script that writes static HTML and Markdown files. The only npm package is `@types/bun`, for checking the types.
 - This site is hosted on [Vercel](https://vercel.com/).
-- Icons are from [Lucide](https://lucide.dev/), except for the logos of the frameworks. They are in `lib/icons.ts`.
-- The GitHub corner thing is Tim Holman's fancy [GitHub Corners](http://tholman.com/github-corners/).
+- Icons are from [Lucide](https://lucide.dev/), except for the logos of GitHub and the frameworks. They are in `lib/icons.ts`.
 
 ## License
 

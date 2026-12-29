@@ -3,7 +3,7 @@ import { type FeatureName, FeatureNames, Features } from "./features.ts";
 import { count, filesize, formatDate, formatMonth } from "./format.ts";
 import { FrameworkNames, FrameworkTitles } from "./frameworks.ts";
 import { html, raw } from "./html.ts";
-import { icon, type IconName, iconSprite } from "./icons.ts";
+import { icon, type IconName } from "./icons.ts";
 import type { Library } from "./libraries.ts";
 import {
   isPremium,
@@ -20,65 +20,26 @@ import { Statuses } from "./status.ts";
 // - data-tip marks an element with a tooltip. The text is the value of
 //   data-tip, or the description of the feature, or the aria-label.
 
-const REPO_URL = "https://github.com/statico/awesome-javascript-grids";
-
 /** The libraries must be in the default sort order. */
 export const homePage = (libraries: Library[], now: Date) =>
-  html`${iconSprite}
-    <header class="hero">
-      <button
-        class="button icon-button theme-toggle"
-        id="theme"
-        type="button"
-        aria-label="Toggle theme"
-      >
-        ${icon("moon")}${icon("sun")}
-      </button>
-      ${githubCorner}
+  html`<header class="hero">
       <h1>Awesome JavaScript Grids</h1>
       <h2>A Curated List of JavaScript Spreadsheet and Data Grid Libraries</h2>
-      <p>
-        Last Update: ${formatDate(now)} -
-        <a href="${REPO_URL}#contributing"
-          >Contributions welcome! ${icon("external")}</a
-        >
-      </p>
+      <p>${libraries.length} libraries, updated ${formatDate(now)}</p>
     </header>
-    <div class="content">
-      ${filterBar(libraries)}
-      <main>
-        <div class="cards" id="cards">
-          ${libraries.map((library) => card(library, now))}
-        </div>
-        <div class="table-scroll panel" id="table" hidden>
-          ${table(libraries, now)}
-        </div>
-      </main>
-    </div>
-    <footer class="footer">
-      ${footerLinks.map(([href, text]) => html`<div><a href="${href}">${text}</a></div> `)}
-    </footer>
+    ${filterBar(libraries)}
+    <main class="content">
+      <div class="cards" id="cards">
+        ${libraries.map((library) => card(library, now))}
+      </div>
+      <div class="table-scroll panel" id="table" hidden>
+        ${table(libraries, now)}
+      </div>
+    </main>
     <div class="tooltip" id="tooltip" role="tooltip" popover="manual">
       <p class="tooltip-title"></p>
       <p></p>
     </div>`;
-
-const footerLinks = [
-  [REPO_URL, "Help improve this list on GitHub"],
-  ["https://bun.com/", "Built with Bun"],
-  ["https://vercel.com", "Hosted on Vercel"],
-  ["http://www.heropatterns.com", "Background from Hero Patterns"],
-  ["https://packagephobia.com/", "Package sizes from Package Phobia"],
-  ["/list", "View data as table"],
-  ["/glossary", "Glossary of features and metrics"],
-  ["/llms.txt", "Markdown for AI agents (llms.txt)"],
-  ["/index.json", "All data as JSON"],
-];
-
-// From https://github.com/tholman/github-corners (MIT).
-const githubCorner = raw(
-  `<a class="github-corner" href="${REPO_URL}" aria-label="Open GitHub project"><svg width="80" height="80" viewBox="0 0 250 250"><path fill="#fff" d="M0 0l115 115h15l12 27 108 108V0z"/><path class="octo-arm" d="M128 109c-15-9-9-19-9-19 3-7 2-11 2-11-1-7 3-2 3-2 4 5 2 11 2 11-3 10 5 15 9 16"/><path d="M115 115s4 2 5 0l14-14c3-2 6-3 8-3-8-11-15-24 2-41 5-5 10-7 16-7 1-2 3-7 12-11 0 0 5 3 7 16 4 2 8 5 12 9s7 8 9 12c14 3 17 7 17 7-4 8-9 11-11 11 0 6-2 11-7 16-16 16-30 10-41 2 0 3-1 7-5 11l-12 11c-1 1 1 5 1 5z"/></svg></a>`,
-);
 
 // Filter bar
 
@@ -102,7 +63,6 @@ const filterBar = (libraries: Library[]) => {
           </button>`,
       )}
     </div>
-    <div class="line-break"></div>
     <div class="pickers">
       ${picker("features", "Features", "Any Feature", featureOptions)}
       ${picker("license", "License", "Any License", [
@@ -119,17 +79,6 @@ const filterBar = (libraries: Library[]) => {
           option("sort", key, title, description, i === 0),
         ),
       )}
-      <button
-        class="button outline picker"
-        id="copy-prompt"
-        type="button"
-        data-tip="Copy a prompt that asks your AI agent to choose a library, with these filters"
-      >
-        ${icon("ai")}<span aria-live="polite">Copy prompt</span>
-      </button>
-      <div class="views">
-        ${viewButton("cards", "Cards view", true)}${viewButton("table", "Table view", false)}
-      </div>
     </div>
     <div class="summary">
       <span class="results" role="status"
@@ -143,6 +92,17 @@ const filterBar = (libraries: Library[]) => {
           checked
         />Hide unmaintained
       </label>
+    </div>
+    <div class="actions">
+      <button
+        class="button outline picker"
+        id="copy-prompt"
+        type="button"
+        data-tip="Copy a prompt that asks your AI agent to choose a library, with these filters"
+      >
+        ${icon("ai")}<span aria-live="polite">Copy prompt</span>
+      </button>
+      ${viewButton("cards", "Cards view", true)}${viewButton("table", "Table view", false)}
     </div>
   </nav>`;
 };

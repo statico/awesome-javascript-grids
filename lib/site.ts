@@ -1,4 +1,5 @@
 export const SITE_URL = "https://jsgrids.statico.io";
+export const REPO_URL = "https://github.com/statico/awesome-javascript-grids";
 
 // Every HTML page, along with the Markdown version served to agents. When
 // adding one, also add it to public/llms.txt and public/sitemap.md.
