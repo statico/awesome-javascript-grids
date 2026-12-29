@@ -287,6 +287,29 @@ table {
   content: "";
 }
 
+.heading {
+  position: relative;
+  display: flex;
+  width: fit-content;
+}
+
+/* A ribbon that comes out from behind the selected cell */
+.since {
+  z-index: -1;
+  flex: none;
+  align-self: center;
+  margin-left: -8px;
+  padding: 3px 20px 3px 18px;
+  background: var(--select);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 0 100%);
+  color: oklch(20.8% 0.042 265.755);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  rotate: -7deg;
+  transform-origin: left;
+}
+
 .masthead p {
   margin-top: 14px;
   color: rgb(255 255 255 / 85%);
@@ -458,18 +481,27 @@ table {
 
 @media (width < 640px) {
   .header {
-    padding: 20px 16px 0;
+    padding: 28px 16px 0;
   }
   .title {
     padding: 6px 12px;
     font-size: 20px;
     line-height: 28px;
   }
+  /* No room next to the title */
+  .since {
+    position: absolute;
+    z-index: 1;
+    right: 14px;
+    bottom: calc(100% - 7px);
+    padding: 0 16px 0 10px;
+    font-size: 13px;
+  }
   .masthead p {
     text-wrap: balance;
   }
   .tools {
-    top: 20px;
+    top: 28px;
     right: 8px;
   }
   .footer {

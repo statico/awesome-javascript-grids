@@ -19,11 +19,14 @@ const tabs = [
 export const header = (page: Page, now: Date) =>
   html`<header class="header">
     <div class="masthead">
-      ${
-        page === Pages.home
-          ? html`<h1 class="title">${TITLE}</h1>`
-          : html`<a class="title" href="/">${TITLE}</a>`
-      }
+      <div class="heading">
+        ${
+          page === Pages.home
+            ? html`<h1 class="title">${TITLE}</h1>`
+            : html`<a class="title" href="/">${TITLE}</a>`
+        }
+        <span class="since">Since 2020</span>
+      </div>
       <p>
         A curated list of JavaScript spreadsheet and data grid libraries,
         updated ${formatDate(now)}
