@@ -14,6 +14,10 @@ frameworks:
   vanilla: true
   react: true
   angular: true
+agents:
+  skill: https://www.infragistics.com/products/ignite-ui/ignite-ui-ai-agent-skills
+  mcp: https://www.infragistics.com/products/ignite-ui/ignite-ui-cli-mcp
+  llmsTxt: https://www.infragistics.com/llms.txt
 features:
   accessible: true
   copyPaste: true

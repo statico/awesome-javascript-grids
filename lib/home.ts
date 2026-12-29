@@ -1,3 +1,4 @@
+import { AgentResourceNames, AgentResources } from "./agents.ts";
 import { type FeatureName, FeatureNames, Features } from "./features.ts";
 import { count, filesize, formatDate, formatMonth } from "./format.ts";
 import { FrameworkNames, FrameworkTitles } from "./frameworks.ts";
@@ -71,6 +72,7 @@ const footerLinks = [
   ["/list", "View data as table"],
   ["/glossary", "Glossary of features and metrics"],
   ["/llms.txt", "Markdown for AI agents (llms.txt)"],
+  ["/index.json", "All data as JSON"],
 ];
 
 // From https://github.com/tholman/github-corners (MIT).
@@ -117,6 +119,14 @@ const filterBar = (libraries: Library[]) => {
           option("sort", key, title, description, i === 0),
         ),
       )}
+      <button
+        class="button outline picker"
+        id="copy-prompt"
+        type="button"
+        data-tip="Copy a prompt that asks your AI agent to choose a library, with these filters"
+      >
+        ${icon("ai")}<span aria-live="polite">Copy prompt</span>
+      </button>
       <div class="views">
         ${viewButton("cards", "Cards view", true)}${viewButton("table", "Table view", false)}
       </div>
@@ -184,19 +194,27 @@ const option = (
     >
   </button>`;
 
+const featureOption = (name: string, title: string, isFirst: boolean) =>
+  html`<label
+    ><input
+      type="checkbox"
+      name="feature"
+      value="${name}"
+      autocomplete="off"
+      ${isFirst && raw("autofocus")}
+    />${title}</label
+  >`;
+
 const featureOptions = html`<p>Choose one or more:</p>
   <div class="feature-options">
-    ${FeatureNames.map(
-      (name, i) =>
-        html`<label
-          ><input
-            type="checkbox"
-            name="feature"
-            value="${name}"
-            autocomplete="off"
-            ${i === 0 && raw("autofocus")}
-          />${Features[name].title}</label
-        >`,
+    ${FeatureNames.map((name, i) =>
+      featureOption(name, Features[name].title, i === 0),
+    )}
+  </div>
+  <p>${icon("ai")}For AI agents:</p>
+  <div class="feature-options">
+    ${AgentResourceNames.map((name) =>
+      featureOption(name, AgentResources[name].title, false),
     )}
   </div>
   <button class="button secondary" id="reset" type="button" disabled>
@@ -269,6 +287,16 @@ const card = (library: Library, now: Date) => {
   const { title, homeUrl, demoUrl, github, githubRepo, npm, status } = library;
   const m = metricsOf(library, now);
   const frameworks = FrameworkNames.filter((name) => library.frameworks[name]);
+  const agents = AgentResourceNames.map((name) => {
+    const url = library.agents?.[name];
+    const { title, description } = AgentResources[name];
+    return (
+      url &&
+      html`<a href="${url}" data-feature="${name}" data-tip="${description}"
+        >${title}</a
+      > `
+    );
+  }).filter(Boolean);
   const sourceUrl =
     github?.url ?? (githubRepo && `https://github.com/${githubRepo}`);
   return html`<article class="card" data-frameworks="${frameworks.join(" ")}" data-license="${library.license}" data-stars="${github?.stars ?? 0}" data-downloads="${npm?.downloads ?? 0}" data-status="${status?.name}"${isUnmaintained(library) && raw(" hidden")}>
@@ -276,9 +304,11 @@ const card = (library: Library, now: Date) => {
 <div class="card-frameworks">${frameworks.map((name) => {
     const url = library.frameworks[name];
     const isThirdParty = typeof url === "string";
+    const title =
+      name === "vanilla" ? "use without a framework" : FrameworkTitles[name];
     const label = isThirdParty
-      ? `Go to the separate solution for ${FrameworkTitles[name]}`
-      : `Built-in support for ${FrameworkTitles[name]}`;
+      ? `Go to the separate solution for ${title}`
+      : `Built-in support for ${title}`;
     return html`<a${href(isThirdParty ? url : homeUrl)}${isThirdParty && raw(' class="third-party"')} aria-label="${label}" data-tip>${icon(name)}</a>`;
   })}</div></div>
 ${
@@ -305,7 +335,7 @@ ${metric("history", m.activity, "Last commit or release: %s")}
 <ul class="features">${sortedFeatureNames(library.features).map((name) =>
     feature(name, library.features[name]),
   )}</ul>
-<div class="terms"><div>${icon("law")}<span>${library.license}</span></div><div>${icon("dollar")}<span>${library.revenueModel}</span></div></div>
+<div class="terms"><div>${icon("law")}<span>${library.license}</span></div><div>${icon("dollar")}<span>${library.revenueModel}</span></div>${agents.length > 0 && html`<div class="agents">${icon("ai")}<span>${agents}</span></div>`}</div>
 <div class="card-links">${linkButton(demoUrl, "Demo")}${linkButton(sourceUrl, "Source")}${linkButton(homeUrl, "Home")}</div>
 </article>
 `;
@@ -365,6 +395,7 @@ const table = (libraries: Library[], now: Date) =>
         ${metricHeading("issue", "Issues", "Open GitHub Issues")}
         ${metricHeading("version", "Version", `Latest NPM version as of ${formatDate(now)}`)}
         ${metricHeading("history", "Status", "Is it still maintained?")}
+        ${metricHeading("ai", "AI", "Agent skill, MCP server or llms.txt")}
         ${FeatureNames.map(
           (name) =>
             html`<th class="feature">
@@ -404,21 +435,20 @@ const row = (library: Library, now: Date) => {
   ].map(
     ({ value, href }) =>
       html`<td>${value ? html`<a href="${href}">${value}</a>` : "n/a"}</td>`,
-  )}<td${status && html` data-tip="${status.reason}"`}>${status && html`<span class="status ${status.name}">${Statuses[status.name].title}</span>`}</td>${FeatureNames.map(
+  )}<td${status && html` data-tip="${status.reason}"`}>${status && html`<span class="status ${status.name}">${Statuses[status.name].title}</span>`}</td><td>${AgentResourceNames.map(
     (name) => {
-      const mark = markOf(name, library.features[name]);
-      return mark
-        ? html`<td data-tip="${mark.note}">
-            <svg
-              class="icon ${mark.icon}"
-              role="img"
-              aria-label="${mark.label}"
-            >
-              <use href="#i-${mark.icon}" />
-            </svg>
-          </td>`
-        : raw("<td></td>");
+      const url = library.agents?.[name];
+      return url && html`<a href="${url}">${AgentResources[name].title}</a> `;
     },
-  )}</tr>
+  )}</td>${FeatureNames.map((name) => {
+    const mark = markOf(name, library.features[name]);
+    return mark
+      ? html`<td data-tip="${mark.note}">
+          <svg class="icon ${mark.icon}" role="img" aria-label="${mark.label}">
+            <use href="#i-${mark.icon}" />
+          </svg>
+        </td>`
+      : raw("<td></td>");
+  })}</tr>
 `;
 };

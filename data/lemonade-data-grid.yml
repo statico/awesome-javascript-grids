@@ -11,6 +11,8 @@ frameworks:
   vanilla: true
   react: true
   jquery: true
+agents:
+  llmsTxt: https://lemonadejs.com/llms.txt
 features:
   csvExport: true
   editable: true

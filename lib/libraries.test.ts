@@ -72,6 +72,17 @@ test("rejects links that are not http(s)", () => {
   }
 });
 
+test("checks the optional fields", () => {
+  const agents = { skill: "https://example.com/skill", mcp: true, mpc: "" };
+  expect(withField("agents", agents)).toEqual([
+    "agents.mcp: must be an http(s) URL",
+    "agents.mpc: unknown agent resource",
+  ]);
+  expect(withField("agents", null)).toHaveLength(1);
+  expect(withField("unmaintained", "https://example.com/")).toEqual([]);
+  expect(withField("unmaintained", true)).toHaveLength(1);
+});
+
 test("limits the length of the description", () => {
   expect(withField("description", ` ${"x".repeat(300)}\n`)).toEqual([]);
   expect(withField("description", "x".repeat(301))).toEqual([

@@ -407,11 +407,8 @@ table {
   gap: 14px;
   height: 32px;
   padding: 0 10px;
-  font-weight: 400;
-}
-
-.picker span span {
   font-size: 12px;
+  font-weight: 400;
   line-height: 16px;
 }
 
@@ -528,6 +525,9 @@ table {
 }
 
 .features-menu p {
+  display: flex;
+  gap: 8px;
+  align-items: center;
   font-size: 14px;
   font-weight: 500;
   line-height: 20px;
@@ -858,6 +858,13 @@ input[type="checkbox"]:focus-visible {
   align-items: center;
 }
 
+.agents a {
+  margin-right: 8px;
+  text-decoration: underline;
+  text-decoration-color: var(--muted-text);
+  text-underline-offset: 3px;
+}
+
 .card-links {
   display: flex;
   gap: 24px;
@@ -943,7 +950,7 @@ input[type="checkbox"]:focus-visible {
   margin: 0 auto;
 }
 
-/* The metrics */
+/* The metrics and the version */
 .grid td:nth-child(-n + 7) {
   text-align: right;
 }

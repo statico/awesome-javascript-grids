@@ -12,6 +12,8 @@ description: >
   validation, and readback without opening a browser grid.
 frameworks:
   vanilla: true
+agents:
+  llmsTxt: https://proompteng.github.io/bilig/llms.txt
 features:
   accessible: UI accessibility is up to the embedding application.
   copyPaste: Programmatic range copy and paste; no browser clipboard UI.

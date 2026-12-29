@@ -52,7 +52,6 @@ export type Filterable = {
   frameworks: string[];
   features: string[];
   license: string;
-  status?: { name: string };
 };
 
 /** An empty framework or license matches everything. */
@@ -60,13 +59,11 @@ export type Filters = {
   framework: string;
   features: string[];
   license: string;
-  hideUnmaintained: boolean;
 };
 
 export const matches = (item: Filterable, filters: Filters) =>
   (!filters.framework || item.frameworks.includes(filters.framework)) &&
   (!filters.license || item.license === filters.license) &&
-  !(filters.hideUnmaintained && isUnmaintained(item)) &&
   filters.features.every((name) => item.features.includes(name));
 
 export const isPremium = (note: string) => /premium/i.test(note);

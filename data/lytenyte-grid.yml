@@ -12,6 +12,9 @@ description: >
   No wrappers. No heavy abstractions.
 frameworks:
   react: true
+agents:
+  skill: https://github.com/1771-Technologies/lytenyte/tree/main/skills/lytenyte-grid
+  llmsTxt: https://www.1771technologies.com/llms.txt
 features:
   accessible: true
   copyPaste: Premium feature

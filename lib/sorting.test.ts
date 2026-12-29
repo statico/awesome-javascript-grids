@@ -17,7 +17,6 @@ const isShown = (filters: Partial<Filters>) =>
     framework: "",
     license: "",
     features: [],
-    hideUnmaintained: true,
     ...filters,
   });
 
@@ -29,13 +28,6 @@ test("a library must match every filter", () => {
   expect(isShown({ features: ["sorting", "filtering"] })).toBe(true);
   expect(isShown({ features: ["sorting", "pivots"] })).toBe(false);
   expect(isShown({ framework: "svelte", features: ["sorting"] })).toBe(false);
-});
-
-test("unmaintained libraries can be hidden", () => {
-  const filters = { framework: "", license: "", features: [] };
-  const dead = { ...grid, status: { name: "unmaintained" } };
-  expect(matches(dead, { ...filters, hideUnmaintained: true })).toBe(false);
-  expect(matches(dead, { ...filters, hideUnmaintained: false })).toBe(true);
 });
 
 test("sort orders cope with missing stats", () => {

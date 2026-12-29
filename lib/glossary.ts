@@ -1,4 +1,6 @@
+import { AgentResources } from "./agents.ts";
 import { FeatureNames, Features } from "./features.ts";
+import { FrameworkTitles } from "./frameworks.ts";
 import { Statuses } from "./status.ts";
 
 type Section = {
@@ -8,6 +10,17 @@ type Section = {
 
 export const Glossary: Section[] = [
   { title: "Features", terms: FeatureNames.map((name) => Features[name]) },
+  {
+    title: "Frameworks",
+    terms: [
+      {
+        title: FrameworkTitles.vanilla,
+        description:
+          "The library works in a plain web page, with what is often called vanilla JavaScript. You do not have to add a framework or jQuery for it. The library may use one internally, if it comes with it.",
+      },
+    ],
+  },
+  { title: "For AI agents", terms: Object.values(AgentResources) },
   { title: "Maintenance status", terms: Object.values(Statuses) },
   {
     title: "Metrics",

@@ -12,6 +12,8 @@ frameworks:
   react: true
   vue: true
   angular: true
+agents:
+  llmsTxt: https://infinite-table.com/llms.txt
 features:
   accessible: Keyboard navigation
   copyPaste: false

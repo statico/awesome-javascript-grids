@@ -13,6 +13,10 @@ frameworks:
   react: true
   vanilla: true
   vue: true
+agents:
+  skill: https://github.com/handsontable/handsontable-skills
+  mcp: https://handsontable.com/docs/javascript-data-grid/docs-mcp-server/
+  llmsTxt: https://handsontable.com/llms.txt
 features:
   accessible: false
   copyPaste: true

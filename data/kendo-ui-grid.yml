@@ -9,6 +9,9 @@ description: >
   An HTML5 and jQuery data grid with 100+ features including paging, sorting, filtering, editing, grouping, virtualization, globalization, RTL, and export to PDF and Excel.
 frameworks:
   jquery: true
+agents:
+  mcp: https://www.telerik.com/kendo-jquery-ui/documentation/ai-assistant/overview
+  llmsTxt: https://www.telerik.com/llms.txt
 features:
   accessible: true
   copyPaste: false

@@ -11,6 +11,8 @@ description: >
   capabilities and Linear-style filter menu for command palette filtering.
 frameworks:
   react: true
+agents:
+  llmsTxt: https://tablecn.com/llms.txt
 features:
   accessible: true
   copyPaste: false

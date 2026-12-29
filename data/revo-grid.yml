@@ -13,6 +13,10 @@ frameworks:
   angular: true
   vue: true
   svelte: true
+agents:
+  skill: https://github.com/revolist/skills
+  mcp: https://rv-grid.com/guide/mcp
+  llmsTxt: https://rv-grid.com/llms.txt
 features:
   accessible: true
   copyPaste: Only within the grid. System clipboard not supported.

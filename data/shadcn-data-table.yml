@@ -11,6 +11,10 @@ description: >
   pagination, and row selection using headless UI principles.
 frameworks:
   react: true
+agents:
+  skill: https://ui.shadcn.com/docs/skills
+  mcp: https://ui.shadcn.com/docs/mcp
+  llmsTxt: https://ui.shadcn.com/llms.txt
 features:
   accessible: true
   copyPaste: false

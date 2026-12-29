@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { Features } from "./features.ts";
+import { AgentResourceNames, AgentResources } from "./agents.ts";
 import { count, filesize } from "./format.ts";
 import { FrameworkNames, FrameworkTitles } from "./frameworks.ts";
 import { Glossary } from "./glossary.ts";
@@ -13,7 +14,7 @@ import {
 } from "./sorting.ts";
 import { Statuses } from "./status.ts";
 
-// Bump when the structure of the Markdown pages changes.
+// Bump when the structure of the Markdown pages or index.json changes.
 const DOC_VERSION = "2.0.0";
 
 const SKILL_PATH = "/.well-known/agent-skills/jsgrids/SKILL.md";
@@ -25,9 +26,20 @@ export const renderMachineFiles = async (
   "index.md": page(Pages.home, now, home(libraries)),
   "list.md": page(Pages.list, now, list(libraries)),
   "glossary.md": page(Pages.glossary, now, glossary()),
+  "index.json": json(libraries, now),
   "sitemap.xml": sitemap(now),
   ".well-known/agent-skills/index.json": await skillIndex(),
 });
+
+const isoDate = (date: Date) => date.toISOString().slice(0, 10);
+
+const json = (libraries: Library[], now: Date) =>
+  JSON.stringify({
+    doc_version: DOC_VERSION,
+    last_updated: isoDate(now),
+    glossary: `${SITE_URL}/glossary.md`,
+    libraries: libraries.toSorted(SortOptions[0].fn),
+  });
 
 const page = (page: Page, now: Date, body: string) =>
   // JSON strings are valid YAML strings.
@@ -35,7 +47,7 @@ const page = (page: Page, now: Date, body: string) =>
 title: ${JSON.stringify(page.title)}
 description: ${JSON.stringify(page.description)}
 doc_version: ${JSON.stringify(DOC_VERSION)}
-last_updated: ${JSON.stringify(now.toISOString().slice(0, 10))}
+last_updated: ${JSON.stringify(isoDate(now))}
 ---
 
 ${body}
@@ -51,7 +63,7 @@ const home = (libraries: Library[]) => {
     libraries.map(libraryToMarkdown).join("\n\n");
   return `# Awesome JavaScript Grids
 
-A curated list of ${libraries.length} JavaScript spreadsheet and data grid libraries, sorted by popularity (GitHub stars plus weekly NPM downloads). "Not" lists the important features that a library lacks. Unmaintained libraries are at the end. For links only, see the [compact list](/list.md).
+A curated list of ${libraries.length} JavaScript spreadsheet and data grid libraries, sorted by popularity (GitHub stars plus weekly NPM downloads). "Not" lists the important features that a library lacks. Unmaintained libraries are at the end. For links only, see the [compact list](/list.md). For the same data as JSON, see [index.json](/index.json).
 
 ## Libraries
 
@@ -130,7 +142,7 @@ const skillIndex = async () => {
         name: "jsgrids",
         type: "skill-md",
         description:
-          "Compare and choose a JavaScript spreadsheet or data grid library by framework, features, license, popularity, and size.",
+          "Compare and choose a JavaScript spreadsheet or data grid library by framework, features, license, popularity, maintenance status, and size.",
         url: SITE_URL + SKILL_PATH,
         digest: `sha256:${digest}`,
       },
@@ -201,6 +213,11 @@ const libraryToMarkdown = (library: Library): string => {
       installSize !== null && `${filesize(installSize)} install size`,
       amount(npm?.dependencies, "dependencies"),
     ]),
+    "For agents": joined(
+      AgentResourceNames.map((name) =>
+        link(AgentResources[name].title, library.agents?.[name]),
+      ),
+    ),
     Features: joined(features),
     Not: joined(missing),
   };

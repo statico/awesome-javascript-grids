@@ -12,6 +12,10 @@ frameworks:
   angular: true
   react: true
   vue: true
+agents:
+  skill: https://github.com/bryntum/skills
+  mcp: https://bryntum.com/docs/#build-with-ai
+  llmsTxt: https://bryntum.com/llms.txt
 features:
   accessible: false
   copyPaste: false

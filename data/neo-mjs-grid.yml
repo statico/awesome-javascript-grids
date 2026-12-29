@@ -11,6 +11,8 @@ description: >
   filtering, record search, tree columns, sparkline columns and CSV export.
 frameworks:
   vanilla: true
+agents:
+  llmsTxt: https://neomjs.com/llms.txt
 features:
   accessible: ARIA grid roles
   copyPaste: false

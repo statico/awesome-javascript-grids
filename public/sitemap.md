@@ -8,6 +8,7 @@
 
 ## Agent resources
 
+- [Data as JSON](/index.json)
 - [llms.txt](/llms.txt)
 - [Agent guide](/AGENTS.md)
 - [Agent skill](/.well-known/agent-skills/jsgrids/SKILL.md)

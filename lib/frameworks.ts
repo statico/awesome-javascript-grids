@@ -8,7 +8,7 @@ export const FrameworkTitles = {
   lit: "Lit",
   ember: "Ember.js",
   jquery: "jQuery",
-  vanilla: "Vanilla JavaScript (no framework)",
+  vanilla: "No framework",
 };
 
 export type FrameworkName = keyof typeof FrameworkTitles;

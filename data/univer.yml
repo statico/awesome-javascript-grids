@@ -14,6 +14,9 @@ frameworks:
   vanilla: true
   react: true
   vue: true
+agents:
+  skill: https://github.com/dream-num/skills
+  llmsTxt: https://univer.ai/llms.txt
 features:
   accessible: false
   copyPaste: true

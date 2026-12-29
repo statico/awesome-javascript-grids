@@ -15,6 +15,10 @@ frameworks:
   angular: true
   vue: true
   vanilla: true
+agents:
+  skill: https://ai.syncfusion.com/agent-onboarding/SKILL.md
+  mcp: https://www.syncfusion.com/explore/mcp-servers/
+  llmsTxt: https://ai.syncfusion.com/llms.txt
 features:
   accessible: true
   copyPaste: false

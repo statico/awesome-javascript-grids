@@ -1,5 +1,6 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { type AgentResourceName, AgentResources } from "./agents.ts";
 import { Features, type FeatureName } from "./features.ts";
 import { FrameworkNames, type FrameworkName } from "./frameworks.ts";
 import type { Status } from "./status.ts";
@@ -18,6 +19,8 @@ export type Library = {
   frameworks: Partial<Record<FrameworkName, boolean | string>>;
   /** A string is a note, such as "Premium feature". */
   features: Partial<Record<FeatureName, boolean | string>>;
+  /** URLs. */
+  agents?: Partial<Record<AgentResourceName, string>>;
   /** The URL of a statement by the project that it is no longer maintained. */
   unmaintained?: string;
 
@@ -120,6 +123,7 @@ const FIELDS: Record<string, Check> = {
 };
 
 const OPTIONAL_FIELDS: Record<string, Check> = {
+  agents: (value) => !isObject(value) && "must contain agent resources",
   unmaintained: url,
 };
 
@@ -148,6 +152,14 @@ export const validate = (data: unknown): string[] => {
         `frameworks.${name}: must be true, false or an http(s) URL`,
       );
     }
+  }
+
+  const agents = isObject(data.agents) ? data.agents : {};
+  for (const [name, value] of Object.entries(agents)) {
+    const problem = Object.hasOwn(AgentResources, name)
+      ? url(value)
+      : "unknown agent resource";
+    if (problem) problems.push(`agents.${name}: ${problem}`);
   }
 
   const features = isObject(data.features) ? data.features : {};

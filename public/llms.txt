@@ -1,8 +1,9 @@
 # Awesome JavaScript Grids
 
-> A curated comparison of JavaScript spreadsheet and data grid libraries, with frameworks, features, licenses, popularity, and package sizes.
+> A curated comparison of JavaScript spreadsheet and data grid libraries, with frameworks, features, licenses, popularity, maintenance status, package sizes, and links to agent skills, MCP servers, and llms.txt files.
 
 - [Full comparison](/index.md): every library with its frameworks, features, license, and statistics
+- [Data as JSON](/index.json): the same data as the full comparison, for scripts
 - [All libraries](/list.md): compact table of links to each library's source, home page, demo, and package
 - [Glossary](/glossary.md): what each feature and metric means
 - [Agent guide](/AGENTS.md): how to use this site

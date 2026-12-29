@@ -13,6 +13,8 @@ frameworks:
   react: true
   vanilla: true
   vue: true
+agents:
+  llmsTxt: https://www.htmlelements.com/llms.txt
 features:
   accessible: true
   copyPaste: false

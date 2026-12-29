@@ -10,6 +10,9 @@ description: >
 frameworks:
   vanilla: true
   react: true
+agents:
+  skill: https://github.com/VisActor/VTable/tree/develop/skills/vtable-development-assistant
+  llmsTxt: https://visactor.io/llms.txt
 features:
   accessible: true
   copyPaste: true

@@ -12,6 +12,10 @@ frameworks:
   react: true
   angular: true
   vue: true
+agents:
+  skill: https://js.devexpress.com/react/documentation/guide/ai-assisted_development/devexpress_ai_skills/
+  mcp: https://js.devexpress.com/react/documentation/guide/ai-assisted_development/devexpress_mcp_server/
+  llmsTxt: https://js.devexpress.com/llms.txt
 features:
   accessible: true
   copyPaste: false

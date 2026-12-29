@@ -28,7 +28,7 @@ The build needs `GITHUB_TOKEN`, from `.env.local` or the environment.
 - `lib/stats.ts` fetches the statistics. GitHub numbers come from one batched GraphQL query, except contributor counts, which only the REST API has. A failed request never removes a library; its numbers show as "n/a". A missing or rejected GitHub token does fail the build.
 - `lib/status.ts` decides whether a library is still maintained. It is the only place with those rules, and never a field in the YAML files, except for `unmaintained`, which links to a statement by the project.
 - `lib/http.ts` handles caching, retries, timeouts and rate limits. The cache is in `.vercel/cache/jsgrids`, which Vercel keeps between builds. Entries are fresh for 24 hours, and old ones are used if an API is down.
-- `lib/pages.ts` renders the HTML, and `lib/markdown.ts` renders the Markdown version of each page for AI agents.
+- `lib/pages.ts` renders the HTML, and `lib/markdown.ts` renders the Markdown version of each page and `index.json`, for AI agents. `lib/prompt.ts` writes the text of the "Copy prompt" button.
 - `client.ts` filters and sorts the rendered cards and table rows in the browser. `styles.css` is the only stylesheet. Both are inlined into the pages.
 
 ## Rules
@@ -44,6 +44,10 @@ Add `data/library-name.yml`, copying the fields from an existing file, then foll
 ## Adding a feature
 
 Add it to `lib/features.ts` with a title, abbreviation and description. Set `important: true` to point out libraries that lack it. Then set it in the YAML files where it applies.
+
+## Icons
+
+Use [Lucide](https://lucide.dev/) for everything except the logos of the frameworks, and its sparkles for anything about AI. Copy the shapes into `lib/icons.ts`.
 
 ## Deployment
 

@@ -9,6 +9,9 @@ description: >
   A React data grid for data-rich applications, with sorting, filtering, pagination, editing, and virtualization.
 frameworks:
   react: true
+agents:
+  mcp: https://mui.com/x/introduction/mcp/
+  llmsTxt: https://mui.com/x/llms.txt
 features:
   accessible: true
   copyPaste: false

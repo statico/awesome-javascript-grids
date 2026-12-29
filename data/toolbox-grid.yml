@@ -16,6 +16,8 @@ frameworks:
   vue: true
   angular: true
   svelte: true
+agents:
+  llmsTxt: https://toolboxjs.com/llms.txt
 features:
   accessible: true
   copyPaste: true

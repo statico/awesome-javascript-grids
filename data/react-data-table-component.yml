@@ -12,6 +12,8 @@ description: >
   cell styling, fixed headers, and column reordering.
 frameworks:
   react: true
+agents:
+  llmsTxt: https://react-data-table-component.netlify.app/llms.txt
 features:
   accessible: true
   copyPaste: false

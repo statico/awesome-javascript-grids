@@ -10,6 +10,8 @@ description: >
   state management, server-side support, and more.
 frameworks:
   react: true
+agents:
+  llmsTxt: https://diceui.com/llms.txt
 features:
   accessible: true
   copyPaste: false

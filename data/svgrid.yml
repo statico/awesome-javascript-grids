@@ -14,7 +14,10 @@ description: >
 frameworks:
   svelte: true
   vanilla: https://www.npmjs.com/package/@svgrid/grid-wc
-
+agents:
+  skill: https://svgrid.com/docs/help/skill/
+  mcp: https://svgrid.com/docs/help/mcp-server/
+  llmsTxt: https://svgrid.com/llms.txt
 features:
   accessible: true
   copyPaste: true

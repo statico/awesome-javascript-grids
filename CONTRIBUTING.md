@@ -23,11 +23,25 @@ Entries that were listed before this rule are grandfathered. If your library doe
 These are the steps a maintainer follows when acting on an issue.
 
 1. Skim `lib/features.ts` to learn the feature flags so you can describe the library's capabilities accurately.
-2. Add or edit a YAML file in `data/` — see the existing files for the schema (title, home URL, GitHub repo, npm package, license, supported frameworks, and features). This powers the interactive site.
+2. Add or edit a YAML file in `data/` — see the existing files for the schema (title, home URL, GitHub repo, npm package, license, supported frameworks, resources for AI agents, and features). This powers the interactive site.
 3. Add or update the library's entry in `README.md` by hand, keeping the list alphabetical. Separate the link and description with a dash, start the description with an uppercase letter, and end it with a period.
 4. Commit, referencing the issue so it closes.
 
 All library descriptions are adapted from each package's home page. Keep the YAML `description` to 300 characters or fewer; the build enforces this.
+
+## Frameworks
+
+`vanilla` shows as "No framework". Set it to `true` if the library works in a plain web page, and people do not have to add a framework or jQuery themselves. It is fine if the library comes with one inside, such as Preact.
+
+## Resources for AI agents
+
+List what the library offers to coding agents under `agents`. Leave out what it does not have. The values are URLs:
+
+- `skill`: an agent skill, or the page or repository that has it
+- `mcp`: the page that explains how to set up the MCP server
+- `llmsTxt`: the `llms.txt` file
+
+Open every link first. Many sites answer any address with a normal page, and some of these files are about another product of the vendor.
 
 ## Maintenance status
 

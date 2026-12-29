@@ -12,6 +12,10 @@ description: >
   and server-side pagination.
 frameworks:
   react: true
+agents:
+  skill: https://reui.io/docs/agent-skills
+  mcp: https://reui.io/mcp
+  llmsTxt: https://reui.io/llms.txt
 features:
   accessible: true
   copyPaste: true

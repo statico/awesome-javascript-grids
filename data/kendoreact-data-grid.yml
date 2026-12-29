@@ -9,6 +9,9 @@ description: >
   A React data grid with 100+ features including paging, sorting, filtering, editing, grouping, virtualization, accessibility, and export to PDF and Excel.
 frameworks:
   react: true
+agents:
+  mcp: https://www.telerik.com/kendo-react-ui/components/ai-tools/agentic-ui-generator/getting-started
+  llmsTxt: https://www.telerik.com/llms.txt
 features:
   accessible: true
   copyPaste: false

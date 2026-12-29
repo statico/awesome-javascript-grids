@@ -1,5 +1,11 @@
 import { type FeatureName, Features } from "./lib/features.ts";
-import { matches, resultsText, SortOptions } from "./lib/sorting.ts";
+import { promptFor } from "./lib/prompt.ts";
+import {
+  isUnmaintained,
+  matches,
+  resultsText,
+  SortOptions,
+} from "./lib/sorting.ts";
 
 // Makes the home page interactive. The build has already rendered every card
 // and table row in the default order, so this only moves, hides and labels
@@ -49,20 +55,24 @@ const setLabel = (id: string, text: string) => {
   document.querySelector(`#${id}-label .long`)!.textContent = text;
 };
 
+const filters = () => ({
+  ...state,
+  features: checkboxes.filter((c) => c.checked).map((c) => c.value),
+});
+
 const update = () => {
-  const features = checkboxes.filter((c) => c.checked).map((c) => c.value);
+  const current = filters();
+  const { features } = current;
   const { title, fn } = SortOptions.find(({ key }) => key === state.sort)!;
 
   let shown = 0;
   let hidden = 0; // Only because they are unmaintained
   for (const item of items.toSorted(fn)) {
-    const filters = { ...state, features, hideUnmaintained: false };
-    const isMatch = matches(item, filters);
-    filters.hideUnmaintained = hideUnmaintained.checked;
-    const visible = isMatch && matches(item, filters);
-    if (visible) shown++;
-    else if (isMatch) hidden++;
-    item.card.hidden = item.row.hidden = !visible;
+    const isMatch = matches(item, current);
+    const isHidden = hideUnmaintained.checked && isUnmaintained(item);
+    if (isMatch && isHidden) hidden++;
+    else if (isMatch) shown++;
+    item.card.hidden = item.row.hidden = !isMatch || isHidden;
     cards.append(item.card);
     rows.append(item.row);
   }
@@ -98,6 +108,23 @@ document.addEventListener("change", update);
 byId("reset").addEventListener("click", () => {
   for (const checkbox of checkboxes) checkbox.checked = false;
   update();
+});
+
+const copyButton = byId("copy-prompt");
+const copyLabel = copyButton.querySelector("span")!;
+const COPY_TEXT = copyLabel.textContent;
+let copyTimer: ReturnType<typeof setTimeout>;
+
+copyButton.addEventListener("click", async () => {
+  const titles = all(".card:not([hidden]) h3").map((h3) => h3.textContent!);
+  try {
+    await navigator.clipboard.writeText(promptFor(filters(), titles));
+    copyLabel.textContent = "Copied";
+  } catch {
+    copyLabel.textContent = "Copying is blocked";
+  }
+  clearTimeout(copyTimer);
+  copyTimer = setTimeout(() => (copyLabel.textContent = COPY_TEXT), 2000);
 });
 
 // The browser opens and closes the menus, except when the focus leaves one.

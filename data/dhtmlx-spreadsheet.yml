@@ -15,7 +15,9 @@ frameworks:
   ember: false
   jquery: false
   vanilla: true
-
+agents:
+  mcp: https://dhtmlx.com/docs/products/dhtmlx-mcp-server/
+  llmsTxt: https://dhtmlx.com/llms.txt
 features:
   accessible: true
   copyPaste: true

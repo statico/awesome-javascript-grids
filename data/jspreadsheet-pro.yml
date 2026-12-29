@@ -13,6 +13,8 @@ frameworks:
   angular: true
   vue: true
   jquery: true
+agents:
+  llmsTxt: https://jspreadsheet.com/llms.txt
 features:
   accessible: false
   copyPaste: true

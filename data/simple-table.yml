@@ -17,6 +17,8 @@ frameworks:
   svelte: true
   solid: true
   vanilla: true
+agents:
+  llmsTxt: https://www.simple-table.com/llms.txt
 features:
   accessible: ARIA roles
   copyPaste: true

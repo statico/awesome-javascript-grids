@@ -12,6 +12,8 @@ frameworks:
   react: true
   vanilla: true
   vue: true
+agents:
+  llmsTxt: https://www.flexmonster.com/llms.txt
 features:
   accessible: false
   copyPaste: true

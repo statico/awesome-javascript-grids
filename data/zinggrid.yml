@@ -17,6 +17,8 @@ frameworks:
   vue: true
   svelte: true
   jquery: true
+agents:
+  llmsTxt: https://www.zinggrid.com/llms.txt
 features:
   accessible: true
   copyPaste: true

@@ -13,6 +13,10 @@ frameworks:
   angular: true
   vue: true
   solid: true
+agents:
+  skill: https://www.ag-grid.com/javascript-data-grid/skills/
+  mcp: https://www.ag-grid.com/javascript-data-grid/mcp-server/
+  llmsTxt: https://www.ag-grid.com/llms.txt
 features:
   accessible: true
   copyPaste: Premium feature
