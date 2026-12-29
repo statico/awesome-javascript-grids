@@ -149,7 +149,7 @@ const findDuplicateKeys = (text: string): string[] => {
   const seen = new Set<string>();
   const problems: string[] = [];
   let section = "";
-  for (const [, indent, name] of text.matchAll(/^( *)(\w+):/gm)) {
+  for (const [, indent, , name] of text.matchAll(/^( *)(["']?)(\w+)\2 *:/gm)) {
     if (!indent) section = name;
     else if (section === "description") continue; // Text, not keys
     const key = indent ? `${section}.${name}` : name;

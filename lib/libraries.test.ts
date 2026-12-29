@@ -38,7 +38,7 @@ test("reports every problem in every file", async () => {
   await write("no-extension", VALID);
   await write("syntax.yml", "title: [1\nx: 2");
   await write("empty.yml", "");
-  await write("twice.yml", `${VALID}  sorting: false\n`);
+  await write("twice.yml", `${VALID}  sorting: false\n  "pivots" : false\n`);
   await write(
     "many.yml",
     VALID.replace("title: Test Grid\n", "titel: Test Grid\n")
@@ -59,6 +59,7 @@ test("reports every problem in every file", async () => {
     "data/no-extension: the file name must end in .yml",
     expect.stringMatching(/^data\/syntax\.yml: YAML Parse error/),
     "data/twice.yml: features.sorting: is there more than once",
+    "data/twice.yml: features.pivots: is there more than once",
   ]);
 });
 

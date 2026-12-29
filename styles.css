@@ -365,8 +365,10 @@ table {
 }
 
 .frameworks,
+.pickers,
 .views {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   align-items: center;
 }
@@ -384,9 +386,7 @@ table {
 }
 
 .pickers {
-  display: flex;
   gap: 12px;
-  align-items: center;
   margin-right: 8px;
 }
 
@@ -415,6 +415,19 @@ table {
 }
 
 @media (width < 640px) {
+  /* Every pixel counts here. Both rows fit on a screen 360 pixels wide. */
+  .filters {
+    margin: 24px -24px;
+  }
+  .frameworks,
+  .pickers {
+    gap: 4px 0;
+    justify-content: center;
+    margin-right: 0;
+  }
+  .pickers {
+    gap: 6px;
+  }
   /* Only screen readers get the number of results. */
   .results {
     position: absolute;
@@ -438,13 +451,10 @@ table {
 /* Menus, below the middle of their button */
 
 .menu {
-  position: absolute;
-  inset: 0; /* In the middle of the page, for browsers without anchors */
-  inset: calc(anchor(bottom) + 4px) auto auto
-    clamp(0px, round(anchor(center), 1px) - 192px, 100% - 384px);
+  inset: 0; /* In the middle of the screen, for browsers without anchors */
   width: min(384px, 100%);
+  max-height: max(260px, 100% - 12px);
   margin: auto;
-  overflow: visible;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--popover);
@@ -465,6 +475,17 @@ table {
     display 0.15s allow-discrete;
 }
 
+/* Under its button. This makes 100% the space from there to the bottom of the screen. */
+@supports (position-area: bottom) {
+  .menu {
+    position-area: bottom span-all;
+    inset: 0 auto auto
+      clamp(0px, round(anchor(center), 1px) - 192px, 100% - 384px);
+    place-self: unsafe start;
+    margin: 4px 0 0;
+  }
+}
+
 .menu:popover-open {
   opacity: 1;
   scale: 1;
@@ -477,7 +498,13 @@ table {
 }
 
 .features-menu {
+  flex-direction: column;
   padding: 12px;
+}
+
+/* Only the list scrolls. */
+.features-menu:popover-open {
+  display: flex;
 }
 
 .features-menu p {
