@@ -322,7 +322,7 @@ ${metric("fork", m.forks, "%s forks on GitHub")}
         data-feature="${name}"
         data-tip="${AgentResources[name].description}"
       >
-        ${icon("check", "check")}<span>${AgentResources[name].title}</span>
+        ${icon("ai", "check")}<span>${AgentResources[name].title}</span>
       </li>`,
   )}${sortedFeatureNames(library.features).map((name) =>
     feature(name, library.features[name]),
