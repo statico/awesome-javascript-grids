@@ -83,4 +83,4 @@ export const sortedFeatureNames = (features: Library["features"]) =>
   );
 
 export const resultsText = (shown: number, hidden: number) =>
-  `${shown} results${hidden ? ` (${hidden} unmaintained hidden)` : ""}`;
+  `${shown} results${hidden ? `, ${hidden} hidden` : ""}`;

@@ -368,6 +368,7 @@ table {
 .filters {
   display: flex;
   flex-wrap: wrap;
+  row-gap: 8px;
   align-items: center;
   justify-content: center;
   margin: 24px;
@@ -387,7 +388,7 @@ table {
 }
 
 .frameworks {
-  margin: 0 8px 8px 0;
+  margin-right: 8px;
 }
 
 .frameworks .icon {
@@ -416,15 +417,21 @@ table {
   font-size: 16px;
 }
 
+/* On a line of its own */
+.summary {
+  display: flex;
+  flex-basis: 100%;
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 8px;
+}
+
 .toggle {
   display: flex;
   gap: 8px;
   align-items: center;
   cursor: pointer;
-}
-
-.results {
-  margin-left: 16px;
 }
 
 .long {
@@ -445,17 +452,9 @@ table {
   .pickers {
     gap: 6px;
   }
-  /* Only screen readers get the number of results. */
-  .results {
-    position: absolute;
-    clip-path: inset(50%);
-  }
 }
 
 @media (width >= 768px) {
-  .frameworks {
-    margin-bottom: 0;
-  }
   .line-break,
   .short {
     display: none;
@@ -540,6 +539,11 @@ table {
   max-height: 256px;
   margin: 12px 0;
   overflow-y: auto;
+}
+
+.feature-options p {
+  grid-column: 1 / -1;
+  margin: 8px 0 4px;
 }
 
 .feature-options label {
@@ -738,6 +742,7 @@ input[type="checkbox"]:focus-visible {
 
 .card-title {
   display: flex;
+  gap: 16px;
   align-items: center;
   justify-content: space-between;
 }
@@ -745,7 +750,7 @@ input[type="checkbox"]:focus-visible {
 .card h3 {
   font-size: 16px;
   font-weight: 600;
-  line-height: 1;
+  line-height: 20px;
 }
 
 .card-frameworks {
@@ -778,8 +783,11 @@ input[type="checkbox"]:focus-visible {
   background: oklch(79.5% 0.184 86.047);
 }
 
+.card-title + .card-description {
+  margin-top: -8px;
+}
+
 .card-description {
-  margin-top: -10px;
   color: var(--muted-text);
 }
 
@@ -813,6 +821,8 @@ input[type="checkbox"]:focus-visible {
 
 .metrics > * {
   display: flex;
+  justify-self: start;
+  max-width: 100%;
   gap: 4px;
   align-items: center;
   cursor: pointer;
@@ -825,13 +835,31 @@ input[type="checkbox"]:focus-visible {
   text-overflow: ellipsis;
 }
 
+@media (width < 640px) {
+  .card {
+    padding: 16px;
+  }
+  /* Some libraries support more frameworks than fit next to the title. */
+  .card-title,
+  .card-frameworks {
+    flex-wrap: wrap;
+  }
+  .card-frameworks {
+    gap: 6px;
+  }
+  .metrics {
+    grid-template-columns: repeat(3, minmax(0, auto));
+    column-gap: 8px;
+    justify-content: space-between;
+  }
+}
+
 .features {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px 16px;
   font-size: 12px;
   line-height: 16px;
-  text-transform: uppercase;
 }
 
 .features li {
@@ -891,6 +919,12 @@ input[type="checkbox"]:focus-visible {
   overflow-x: auto;
 }
 
+.panel {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+}
+
 .grid {
   width: 100%;
   font-size: 14px;
@@ -928,7 +962,7 @@ input[type="checkbox"]:focus-visible {
   z-index: 10;
   left: 0;
   width: 192px;
-  background: var(--background);
+  background: var(--card);
   font-weight: 500;
   text-align: left;
 }
@@ -953,6 +987,11 @@ input[type="checkbox"]:focus-visible {
 /* The metrics and the version */
 .grid td:nth-child(-n + 7) {
   text-align: right;
+}
+
+/* The status and the links for AI agents */
+.grid thead th:is(:nth-child(8), :nth-child(9)) {
+  text-align: left;
 }
 
 .grid td:not(:has(*)) {
@@ -1032,10 +1071,6 @@ input[type="checkbox"]:focus-visible {
 }
 
 .page a {
-  color: oklch(54.6% 0.245 262.881);
-}
-
-.page .page-nav a {
   color: var(--link);
 }
 
@@ -1077,9 +1112,7 @@ input[type="checkbox"]:focus-visible {
   color: var(--table-heading);
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.05em;
   line-height: 16px;
-  text-transform: uppercase;
 }
 
 .links tr + tr {

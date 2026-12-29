@@ -50,7 +50,7 @@ export const homePage = (libraries: Library[], now: Date) =>
         <div class="cards" id="cards">
           ${libraries.map((library) => card(library, now))}
         </div>
-        <div class="table-scroll" id="table" hidden>
+        <div class="table-scroll panel" id="table" hidden>
           ${table(libraries, now)}
         </div>
       </main>
@@ -131,17 +131,19 @@ const filterBar = (libraries: Library[]) => {
         ${viewButton("cards", "Cards view", true)}${viewButton("table", "Table view", false)}
       </div>
     </div>
-    <label class="toggle" data-tip="${Statuses.unmaintained.description}">
-      <input
-        type="checkbox"
-        id="hide-unmaintained"
-        autocomplete="off"
-        checked
-      />Hide unmaintained
-    </label>
-    <span class="results" role="status"
-      >${resultsText(libraries.length - hidden, hidden)}</span
-    >
+    <div class="summary">
+      <span class="results" role="status"
+        >${resultsText(libraries.length - hidden, hidden)}</span
+      >
+      <label class="toggle" data-tip="${Statuses.unmaintained.description}">
+        <input
+          type="checkbox"
+          id="hide-unmaintained"
+          autocomplete="off"
+          checked
+        />Hide unmaintained
+      </label>
+    </div>
   </nav>`;
 };
 
@@ -210,9 +212,7 @@ const featureOptions = html`<p>Choose one or more:</p>
     ${FeatureNames.map((name, i) =>
       featureOption(name, Features[name].title, i === 0),
     )}
-  </div>
-  <p>${icon("ai")}For AI agents:</p>
-  <div class="feature-options">
+    <p>${icon("ai")}For AI agents:</p>
     ${AgentResourceNames.map((name) =>
       featureOption(name, AgentResources[name].title, false),
     )}
@@ -435,7 +435,7 @@ const row = (library: Library, now: Date) => {
   ].map(
     ({ value, href }) =>
       html`<td>${value ? html`<a href="${href}">${value}</a>` : "n/a"}</td>`,
-  )}<td${status && html` data-tip="${status.reason}"`}>${status && html`<span class="status ${status.name}">${Statuses[status.name].title}</span>`}</td><td>${AgentResourceNames.map(
+  )}<td${status && html` data-tip="${status.reason}"`}>${status && html`<span class="status ${status.name}">${Statuses[status.name].title}</span>`}</td><td class="agents">${AgentResourceNames.map(
     (name) => {
       const url = library.agents?.[name];
       return url && html`<a href="${url}">${AgentResources[name].title}</a> `;
