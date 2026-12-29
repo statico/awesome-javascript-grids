@@ -698,7 +698,7 @@ input[type="checkbox"]:focus-visible {
 
 /* Cards */
 
-/* A narrower card has no room for three columns of features. */
+/* A narrower card has no room for three columns. */
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(440px, 100%), 1fr));
@@ -796,7 +796,7 @@ input[type="checkbox"]:focus-visible {
 .metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px 16px;
+  gap: 4px 8px;
 }
 
 .metrics > * {
@@ -810,7 +810,8 @@ input[type="checkbox"]:focus-visible {
 }
 
 .metrics .icon,
-.terms .icon {
+.terms .icon,
+.card-links .icon {
   font-size: 20px;
 }
 
@@ -846,10 +847,13 @@ input[type="checkbox"]:focus-visible {
   }
 }
 
+/* Below the metrics, in the same columns */
 .features {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
   font-size: 14px;
   line-height: 20px;
 }
@@ -857,12 +861,18 @@ input[type="checkbox"]:focus-visible {
 .features li {
   display: flex;
   gap: 6px;
-  align-items: center;
   cursor: help;
 }
 
 .features .icon {
+  margin-top: 1px;
   font-size: 18px;
+}
+
+@media (width < 480px) {
+  .features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .terms {
@@ -872,31 +882,47 @@ input[type="checkbox"]:focus-visible {
   align-content: start;
 }
 
-.terms div {
+.terms div,
+.card-links div {
   display: flex;
   gap: 8px;
-  align-items: center;
+}
+
+.terms .icon,
+.card-links .icon {
+  margin-top: 2px;
+}
+
+.card-links {
+  display: grid;
+  gap: 4px;
+}
+
+.card-links span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+
+.card-links a,
+.agents a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+  text-underline-offset: 4px;
 }
 
 .agents a {
   margin-right: 8px;
-  text-decoration: underline;
-  text-decoration-color: var(--muted-text);
-  text-underline-offset: 3px;
-}
-
-.card-links {
-  display: flex;
-  gap: 24px;
-}
-
-.card-links a {
-  flex: 1;
 }
 
 @media (hover: hover) {
   .card h3 a:hover {
     text-decoration: underline;
+  }
+  .card-links a:hover,
+  .agents a:hover {
+    text-decoration-color: currentColor;
   }
   .card-frameworks a:hover,
   .metrics > :hover,

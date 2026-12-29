@@ -287,16 +287,7 @@ const card = (library: Library, now: Date) => {
   const { title, homeUrl, demoUrl, github, githubRepo, npm, status } = library;
   const m = metricsOf(library, now);
   const frameworks = FrameworkNames.filter((name) => library.frameworks[name]);
-  const agents = AgentResourceNames.map((name) => {
-    const url = library.agents?.[name];
-    const { title, description } = AgentResources[name];
-    return (
-      url &&
-      html`<a href="${url}" data-feature="${name}" data-tip="${description}"
-        >${title}</a
-      > `
-    );
-  }).filter(Boolean);
+  const agents = AgentResourceNames.filter((name) => library.agents?.[name]);
   const sourceUrl =
     github?.url ?? (githubRepo && `https://github.com/${githubRepo}`);
   return html`<article class="card" data-frameworks="${frameworks.join(" ")}" data-license="${library.license}" data-stars="${github?.stars ?? 0}" data-downloads="${npm?.downloads ?? 0}" data-status="${status?.name}"${isUnmaintained(library) && raw(" hidden")}>
@@ -332,19 +323,31 @@ ${metric("version", m.version, "Version: %s")}
 ${metric("dependencies", m.dependencies, "%s dependencies")}
 ${metric("history", m.activity, "Last commit or release: %s")}
 </div>
-<ul class="features">${sortedFeatureNames(library.features).map((name) =>
+<ul class="features">${agents.map(
+    (name) =>
+      html`<li
+        data-feature="${name}"
+        data-tip="${AgentResources[name].description}"
+      >
+        ${icon("check", "check")}<span>${AgentResources[name].title}</span>
+      </li>`,
+  )}${sortedFeatureNames(library.features).map((name) =>
     feature(name, library.features[name]),
   )}</ul>
-<div class="terms"><div>${icon("law")}<span>${library.license}</span></div><div>${icon("dollar")}<span>${library.revenueModel}</span></div>${agents.length > 0 && html`<div class="agents">${icon("ai")}<span>${agents}</span></div>`}</div>
-<div class="card-links">${linkButton(demoUrl, "Demo")}${linkButton(sourceUrl, "Source")}${linkButton(homeUrl, "Home")}</div>
+<div class="terms"><div>${icon("law")}<span>${library.license}</span></div><div>${icon("dollar")}<span>${library.revenueModel}</span></div></div>
+<div class="card-links">
+${agents.length > 0 && html`<div>${icon("ai")}<span>${agents.map((name) => link(library.agents![name]!, AgentResources[name].title))}</span></div>`}
+<div>${icon("external")}<span>${demoUrl && link(demoUrl, "Demo")}${sourceUrl && link(sourceUrl, "Source")}${homeUrl && link(homeUrl, `Home page (${domainOf(homeUrl)})`)}</span></div>
+</div>
 </article>
 `;
 };
 
 const href = (url: string | null) => url && html` href="${url}"`;
 
-const linkButton = (url: string | null, text: string) =>
-  url && html`<a class="button outline" href="${url}">${text}</a>`;
+const link = (url: string, text: string) => html`<a href="${url}">${text}</a> `;
+
+const domainOf = (url: string) => new URL(url).hostname.replace(/^www\./, "");
 
 const metric = (
   name: IconName,
