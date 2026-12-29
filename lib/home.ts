@@ -22,12 +22,7 @@ import { Statuses } from "./status.ts";
 
 /** The libraries must be in the default sort order. */
 export const homePage = (libraries: Library[], now: Date) =>
-  html`<header class="hero">
-      <h1>Awesome JavaScript Grids</h1>
-      <h2>A Curated List of JavaScript Spreadsheet and Data Grid Libraries</h2>
-      <p>${libraries.length} libraries, updated ${formatDate(now)}</p>
-    </header>
-    ${filterBar(libraries)}
+  html` ${filterBar(libraries)}
     <main class="content">
       <div class="cards" id="cards">
         ${libraries.map((library) => card(library, now))}
@@ -80,6 +75,17 @@ const filterBar = (libraries: Library[]) => {
         ),
       )}
     </div>
+    <div class="actions">
+      <button
+        class="button outline picker"
+        id="copy-prompt"
+        type="button"
+        data-tip="Copy a prompt that asks your AI agent to choose a library, with these filters"
+      >
+        ${icon("ai")}<span aria-live="polite">Copy prompt</span>
+      </button>
+      ${viewButton("cards", "Cards view", true)}${viewButton("table", "Table view", false)}
+    </div>
     <div class="summary">
       <span class="results" role="status"
         >${resultsText(libraries.length - hidden, hidden)}</span
@@ -92,17 +98,6 @@ const filterBar = (libraries: Library[]) => {
           checked
         />Hide unmaintained
       </label>
-    </div>
-    <div class="actions">
-      <button
-        class="button outline picker"
-        id="copy-prompt"
-        type="button"
-        data-tip="Copy a prompt that asks your AI agent to choose a library, with these filters"
-      >
-        ${icon("ai")}<span aria-live="polite">Copy prompt</span>
-      </button>
-      ${viewButton("cards", "Cards view", true)}${viewButton("table", "Table view", false)}
     </div>
   </nav>`;
 };
@@ -296,8 +291,8 @@ ${metric("history", m.activity, "Last commit or release: %s")}
   )}</ul>
 <div class="terms"><div>${icon("law")}<span>${library.license}</span></div><div>${icon("dollar")}<span>${library.revenueModel}</span></div></div>
 <div class="card-links">
-${agents.length > 0 && html`<div>${icon("ai")}<span>${agents.map((name) => link(library.agents![name]!, AgentResources[name].title))}</span></div>`}
-<div>${icon("external")}<span>${demoUrl && link(demoUrl, "Demo")}${sourceUrl && link(sourceUrl, "Source")}${homeUrl && link(homeUrl, `Home page (${domainOf(homeUrl)})`)}</span></div>
+<div>${homeUrl && link("home", homeUrl, domainOf(homeUrl), "Home page")}${demoUrl && link("demo", demoUrl, "Demo")}${sourceUrl && link("github", sourceUrl, "Source")}</div>
+${agents.length > 0 && html`<div>${agents.map((name) => link("ai", library.agents![name]!, AgentResources[name].title))}</div>`}
 </div>
 </article>
 `;
@@ -305,7 +300,10 @@ ${agents.length > 0 && html`<div>${icon("ai")}<span>${agents.map((name) => link(
 
 const href = (url: string | null) => url && html` href="${url}"`;
 
-const link = (url: string, text: string) => html`<a href="${url}">${text}</a> `;
+const link = (name: IconName, url: string, text: string, tip?: string) =>
+  html`<a href="${url}" ${tip && html` data-tip="${tip}"`}
+    >${icon(name)}${text}</a
+  > `;
 
 const domainOf = (url: string) => new URL(url).hostname.replace(/^www\./, "");
 

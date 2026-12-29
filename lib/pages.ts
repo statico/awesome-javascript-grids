@@ -3,7 +3,7 @@ import { Glossary } from "./glossary.ts";
 import { homePage } from "./home.ts";
 import { html, type Html, raw } from "./html.ts";
 import { iconSprite } from "./icons.ts";
-import { footer, topBar } from "./layout.ts";
+import { footer, header } from "./layout.ts";
 import type { Library } from "./libraries.ts";
 import { type Page, Pages, REPO_URL, SITE_URL } from "./site.ts";
 import { SortOptions, unmaintainedLast } from "./sorting.ts";
@@ -17,7 +17,12 @@ export const renderPages = async (
   const sorted = libraries.toSorted(SortOptions[0].fn);
 
   const render = (page: Page, body: Html, mainEntity?: object) =>
-    document(page, body, css, jsonLd(page, now, mainEntity)).text;
+    document(
+      page,
+      html`${header(page, now)}${body}`,
+      css,
+      jsonLd(page, now, mainEntity),
+    ).text;
 
   const home = html`${homePage(sorted, now)}
     <script>
@@ -117,7 +122,7 @@ const document = (page: Page, body: Html, css: string, jsonLd: Html) => {
         ${jsonLd}
       </head>
       <body>
-        ${iconSprite}${topBar(page)}${body}${footer}
+        ${iconSprite}${body}${footer}
       </body>
     </html> `;
 };
