@@ -32,13 +32,22 @@ export type Library = {
     stars: number;
     forks: number;
     openIssues: number;
+    /** The share of all issues that are closed, from 0 to 1. */
+    resolved?: number;
     contributors?: number;
   };
   npm?: {
     url: string;
+    /** In the last week. */
     downloads: number;
+    /** How its share of all npm downloads changed in a year. 0.4 is 40% more. */
+    trend?: number;
     version?: string;
     dependencies?: number;
+    /** Minified and compressed, in bytes. */
+    bundleSize?: number;
+    /** The ids on osv.dev, for this version. */
+    vulnerabilities?: string[];
   };
   packagephobia?: { url: string; installSize: number | null };
 };

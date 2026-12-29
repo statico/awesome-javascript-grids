@@ -13,11 +13,23 @@ type Package = {
   /** The frameworks that people must install themselves. */
   needs: string[];
   deprecated?: string;
+  /** From the package itself, so nobody has to keep it up to date by hand. */
+  features: Library["features"];
 };
+type Downloads = {
+  lastWeek: number;
+  /** 2 is twice as many as a year ago. */
+  growth?: number;
+};
+
+// All of npm, as if it were a package
+const EVERYTHING = "*";
 
 // Both are well below the API limits. Bigger GraphQL queries risk a timeout.
 const REPOS_PER_QUERY = 50;
 const PACKAGES_PER_REQUEST = 100;
+
+const MONTH = 30 * 24 * 60 * 60 * 1000;
 
 export const addStats = async (
   http: Http,
@@ -34,19 +46,35 @@ export const addStats = async (
     );
   }
 
-  const [[repos, contributors], downloads, installSizes, npmPackages] =
-    await Promise.all([
-      getRepos(http, repoNames).then(async (repos) => {
-        requireSome(http, "repos", repoNames, repos);
-        const names = [...repos.values()].flatMap((r) => r?.name ?? []);
-        return [repos, await getContributors(http, names)] as const;
-      }),
-      getDownloads(http, packages),
-      getInstallSizes(http, packages),
-      getPackages(http, packages),
-    ]);
+  const [
+    [repos, contributors],
+    downloads,
+    installSizes,
+    [npmPackages, bundleSizes, vulnerabilities],
+  ] = await Promise.all([
+    getRepos(http, repoNames).then(async (repos) => {
+      requireSome(http, "repos", repoNames, repos);
+      const names = [...repos.values()].flatMap((r) => r?.name ?? []);
+      return [repos, await getContributors(http, names)] as const;
+    }),
+    getDownloads(http, packages),
+    getInstallSizes(http, packages),
+    getPackages(http, packages).then(async (npmPackages) => {
+      const releases = [...npmPackages].flatMap(([name, pkg]) =>
+        pkg ? `${name}@${pkg.version}` : [],
+      );
+      return [
+        npmPackages,
+        ...(await Promise.all([
+          getBundleSizes(http, releases),
+          getVulnerabilities(http, releases),
+        ])),
+      ] as const;
+    }),
+  ]);
 
-  requireSome(http, "npm", packages, downloads);
+  requireSome(http, "downloads", packages, downloads);
+  const allGrowth = downloads.get(EVERYTHING)?.growth;
 
   return libraries.map((library) => {
     const { id, githubRepo, npmPackage } = library;
@@ -82,21 +110,33 @@ export const addStats = async (
     }
 
     if (npmPackage) {
+      const release = `${npmPackage}@${pkg?.version}`;
       const count = downloads.get(npmPackage);
       if (count != null) {
         result.npm = {
           url: `https://www.npmjs.com/package/${npmPackage}`,
-          downloads: count,
+          downloads: count.lastWeek,
+          // Nearly every package grows, because npm does.
+          trend:
+            count.growth && allGrowth
+              ? count.growth / allGrowth - 1
+              : undefined,
           version: pkg?.version,
           dependencies: pkg?.dependencies,
+          bundleSize: bundleSizes.get(release) ?? undefined,
+          vulnerabilities: vulnerabilities.get(release) ?? undefined,
         };
       }
+      result.features = { ...pkg?.features, ...library.features };
 
       result.packagephobia = {
         url: `https://packagephobia.com/result?p=${npmPackage}`,
         installSize: installSizes.get(npmPackage) ?? null,
       };
 
+      if (result.npm?.vulnerabilities?.length) {
+        warn(`${release} has ${result.npm.vulnerabilities.join(" and ")}`);
+      }
       if (pkg === null) warn(`${npmPackage} is not on npm`);
       if (pkg?.deprecated) {
         warn(`${npmPackage} is deprecated: ${pkg.deprecated}`);
@@ -145,6 +185,7 @@ const getRepos = (http: Http, names: string[]) =>
         nameWithOwner url stargazerCount forkCount archivedAt
         defaultBranchRef { target { ... on Commit { committedDate } } }
         issues(states: OPEN) { totalCount }
+        closedIssues: issues(states: CLOSED) { totalCount }
         pullRequests(states: OPEN) { totalCount }
       }`;
     const res = await github(http, "/graphql", {
@@ -174,6 +215,10 @@ const getRepos = (http: Http, names: string[]) =>
           forks: repo.forkCount,
           // The REST API and the GitHub site count pull requests as issues.
           openIssues: repo.issues.totalCount + repo.pullRequests.totalCount,
+          resolved: share(
+            repo.closedIssues.totalCount,
+            repo.closedIssues.totalCount + repo.issues.totalCount,
+          ),
           archivedAt: repo.archivedAt,
           lastCommit: repo.defaultBranchRef?.target.committedDate ?? null,
         });
@@ -205,24 +250,28 @@ const getDownloads = async (http: Http, names: string[]) => {
   const load = async (batch: string[]) => {
     const data = await getJson(
       http,
-      `https://api.npmjs.org/downloads/point/last-week/${batch.join(",")}`,
+      `https://api.npmjs.org/downloads/range/last-year${batch[0] === EVERYTHING ? "" : `/${batch.join(",")}`}`,
     );
     // The response has another shape when it is about one package.
     const byName = batch.length === 1 ? { [batch[0]]: data } : data;
-    return new Map<string, number | null>(
-      batch.map((name) => [name, byName?.[name]?.downloads ?? null]),
+    return new Map<string, Downloads | null>(
+      batch.map((name) => {
+        const days: { downloads: number }[] | undefined =
+          byName?.[name]?.downloads;
+        return [name, days ? summarize(days.map((d) => d.downloads)) : null];
+      }),
     );
   };
-  // Scoped packages cannot be requested in bulk.
+  // Scoped packages and the total cannot be requested in bulk.
   const [scoped, unscoped] = await Promise.all([
-    http.cached<number>(
-      "npm",
-      names.filter((name) => name.startsWith("@")),
+    http.cached<Downloads>(
+      "downloads",
+      [EVERYTHING, ...names.filter((name) => name.startsWith("@"))],
       1,
       load,
     ),
-    http.cached<number>(
-      "npm",
+    http.cached<Downloads>(
+      "downloads",
       names.filter((name) => !name.startsWith("@")),
       PACKAGES_PER_REQUEST,
       load,
@@ -230,6 +279,29 @@ const getDownloads = async (http: Http, names: string[]) => {
   ]);
   return new Map([...scoped, ...unscoped]);
 };
+
+const sum = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0);
+
+/** Compares the last four weeks with the first four, from one number per day. */
+export const summarize = (days: number[]): Downloads => {
+  const before = sum(days.slice(0, 28));
+  const after = sum(days.slice(-28));
+  return {
+    lastWeek: sum(days.slice(-7)),
+    // A new or rarely used package can grow by any amount.
+    growth:
+      days.length >= 300 && before >= MIN_FOR_GROWTH
+        ? after / before
+        : undefined,
+  };
+};
+
+// Below about 100 a week, the downloads are mostly mirrors and bots.
+const MIN_FOR_GROWTH = 400;
+
+/** From 0 to 1. A few issues say nothing. */
+const share = (part: number, total: number) =>
+  total >= 10 ? part / total : undefined;
 
 const getInstallSizes = (http: Http, names: string[]) =>
   http.cached<number>("packagephobia", names, 1, async ([name], old) => {
@@ -249,6 +321,56 @@ const getInstallSizes = (http: Http, names: string[]) =>
       throw err;
     }
   });
+
+// bundlejs can't bundle about a third of the packages, and needs up to a minute
+// to find out. That is cached as null, or every build would wait for it.
+const getBundleSizes = (http: Http, releases: string[]) =>
+  http.cached<number>(
+    "bundlejs",
+    releases,
+    1,
+    async ([release], old) => {
+      try {
+        const data = await getJson(
+          http,
+          `https://deno.bundlejs.com/?q=${encodeURIComponent(release)}`,
+        );
+        const bytes = data?.size?.rawCompressedSize;
+        // Less than this is a file that only loads the real one.
+        return new Map([[release, bytes >= 1000 ? bytes : null]]);
+      } catch (err) {
+        if (old.get(release) == null) return new Map([[release, null]]);
+        throw err;
+      }
+    },
+    MONTH,
+  );
+
+const getVulnerabilities = (http: Http, releases: string[]) =>
+  http.cached<string[]>(
+    "osv",
+    releases,
+    PACKAGES_PER_REQUEST,
+    async (batch) => {
+      const res = await http.request("https://api.osv.dev/v1/querybatch", {
+        method: "POST",
+        body: JSON.stringify({
+          queries: batch.map((release) => ({
+            package: { purl: `pkg:npm/${release.replace(/^@/, "%40")}` },
+          })),
+        }),
+      });
+      const { results } = (await res.json()) as {
+        results: { vulns?: { id: string }[] }[];
+      };
+      return new Map(
+        batch.map((release, i) => [
+          release,
+          (results[i].vulns ?? []).map(({ id }) => id),
+        ]),
+      );
+    },
+  );
 
 const FRAMEWORK_PACKAGE =
   /^(react|vue|@angular\/core|svelte|solid-js|ember-source|jquery)$/;
@@ -277,6 +399,14 @@ const getPackages = (http: Http, names: string[]) =>
         (peer) => FRAMEWORK_PACKAGE.test(peer) && !isOptional(peer),
       ),
       deprecated: latest.deprecated || undefined,
+      features: {
+        ...((latest.type === "module" ||
+          latest.module ||
+          JSON.stringify(latest.exports ?? "").includes('"import"')) && {
+          esModules: true,
+        }),
+        ...(latest.dist?.attestations && { signed: true }),
+      },
     };
     return new Map([[name, pkg]]);
   });

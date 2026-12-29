@@ -73,9 +73,11 @@ const column = (title: string, links: [href: string, text: string][]) =>
 export const footer = html`<footer class="footer">
   <div class="about">
     <p>
-      The statistics come from GitHub, npm and Package Phobia, and are updated
-      every week. The site is built with <a href="https://bun.com/">Bun</a> and
-      hosted on <a href="https://vercel.com/">Vercel</a>.
+      The statistics come from GitHub, npm, Package Phobia,
+      <a href="https://bundlejs.com/">bundlejs</a> and
+      <a href="https://osv.dev/">OSV</a>, and are updated every week. The site
+      is built with <a href="https://bun.com/">Bun</a> and hosted on
+      <a href="https://vercel.com/">Vercel</a>.
     </p>
     <p>
       The list is in the public domain under

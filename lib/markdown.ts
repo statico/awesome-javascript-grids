@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { Features } from "./features.ts";
 import { AgentResourceNames, AgentResources } from "./agents.ts";
-import { count, filesize } from "./format.ts";
+import { change, count, filesize, percent } from "./format.ts";
 import { FrameworkNames, FrameworkTitles } from "./frameworks.ts";
 import { Glossary } from "./glossary.ts";
 import type { Library } from "./libraries.ts";
@@ -15,7 +15,7 @@ import {
 import { Statuses } from "./status.ts";
 
 // Bump when the structure of the Markdown pages or index.json changes.
-const DOC_VERSION = "2.0.0";
+const DOC_VERSION = "2.1.0";
 
 const SKILL_PATH = "/.well-known/agent-skills/jsgrids/SKILL.md";
 
@@ -192,6 +192,9 @@ const libraryToMarkdown = (library: Library): string => {
   );
 
   const fields = {
+    Security:
+      npm?.vulnerabilities?.length &&
+      `version ${npm.version} has known vulnerabilities: ${npm.vulnerabilities.join(", ")}`,
     Status: status && `${Statuses[status.name].title} (${status.reason})`,
     Links: joined([
       link("Home", library.homeUrl),
@@ -205,11 +208,17 @@ const libraryToMarkdown = (library: Library): string => {
       amount(github?.stars, "stars"),
       amount(github?.forks, "forks"),
       amount(github?.openIssues, "open issues"),
+      github?.resolved !== undefined &&
+        `${percent(github.resolved)} of issues closed`,
       amount(github?.contributors, "contributors"),
     ]),
     NPM: joined([
       npm?.version && `version ${npm.version}`,
       amount(npm?.downloads, "weekly downloads"),
+      npm?.trend !== undefined &&
+        `${change(npm.trend)} share of all NPM downloads in a year`,
+      npm?.bundleSize !== undefined &&
+        `${filesize(npm.bundleSize)} bundle size (compressed)`,
       installSize !== null && `${filesize(installSize)} install size`,
       amount(npm?.dependencies, "dependencies"),
     ]),

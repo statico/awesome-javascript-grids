@@ -12,6 +12,16 @@ export const filesize = (bytes: number): string => {
   return `${round(bytes)} ${UNITS[unit]}`;
 };
 
+/** 0.4 -> "+40%" */
+export const change = (ratio: number): string =>
+  ratio.toLocaleString("en-US", {
+    style: "percent",
+    signDisplay: "exceptZero",
+  });
+
+/** 0.996 -> "99%", because 100% would mean all of them. */
+export const percent = (ratio: number): string => `${Math.floor(ratio * 100)}%`;
+
 export const count = (n: number): string => n.toLocaleString("en-US");
 
 // Always in UTC, like the times that GitHub and npm report.

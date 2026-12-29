@@ -162,7 +162,8 @@ table {
 .status.unknown {
   --status: light-dark(oklch(55.5% 0.13 66), oklch(82.8% 0.14 84));
 }
-.status.unmaintained {
+.status.unmaintained,
+.status.vulnerable {
   --status: light-dark(oklch(50.5% 0.2 27.5), oklch(76% 0.13 21));
 }
 
@@ -1134,12 +1135,12 @@ input[type="checkbox"]:focus-visible {
 }
 
 /* The metrics and the version */
-.grid td:nth-child(-n + 7) {
+.grid td:nth-child(-n + 9) {
   text-align: right;
 }
 
 /* The status and the links for AI agents */
-.grid thead th:is(:nth-child(8), :nth-child(9)) {
+.grid thead th:is(:nth-child(10), :nth-child(11)) {
   text-align: left;
 }
 

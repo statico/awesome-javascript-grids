@@ -58,6 +58,12 @@ const features = {
     description:
       "A drag handle or keyboard shortcut can be used to copy a value or formula to cells to the right of the selected cell.",
   },
+  esModules: {
+    title: "ES Modules",
+    abbreviation: "ESM",
+    description:
+      "The NPM package has ES modules, which help build tools leave out unused code. This comes from the package itself.",
+  },
   filtering: {
     title: "Filtering",
     abbreviation: "Filt",
@@ -158,6 +164,12 @@ const features = {
     abbreviation: "SS",
     description:
       "Has the ability to use external data sources to fetch, filter, and sort data.",
+  },
+  signed: {
+    title: "Signed Releases",
+    abbreviation: "Sign",
+    description:
+      "The latest release on NPM has a signed statement (provenance) of the source code and the build that it came from. This comes from NPM.",
   },
   sorting: {
     title: "Sorting",

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project overview
 
-jsgrids (https://jsgrids.statico.io/) is a searchable, curated list of JavaScript spreadsheet and data grid libraries. A Bun script reads the YAML files in `data/`, adds statistics from GitHub, npm and Package Phobia, and writes a static site to `dist/`.
+jsgrids (https://jsgrids.statico.io/) is a searchable, curated list of JavaScript spreadsheet and data grid libraries. A Bun script reads the YAML files in `data/`, adds statistics from GitHub, npm, Package Phobia, bundlejs and OSV, and writes a static site to `dist/`.
 
 The site needs no npm packages, and it should stay that way. Use Bun and web platform built-ins. The only one in `package.json` is `@types/bun`, for `bun check`.
 
@@ -27,7 +27,7 @@ The build needs `GITHUB_TOKEN`, from `.env.local` or the environment.
 - `lib/libraries.ts` reads and validates `data/*.yml`. Any problem fails the build.
 - `lib/stats.ts` fetches the statistics. GitHub numbers come from one batched GraphQL query, except contributor counts, which only the REST API has. A failed request never removes a library; its numbers show as "n/a". A missing or rejected GitHub token does fail the build.
 - `lib/status.ts` decides whether a library is still maintained. It is the only place with those rules, and never a field in the YAML files, except for `unmaintained`, which links to a statement by the project.
-- `lib/http.ts` handles caching, retries, timeouts and rate limits. The cache is in `.vercel/cache/jsgrids`, which Vercel keeps between builds. Entries are fresh for 24 hours, and old ones are used if an API is down.
+- `lib/http.ts` handles caching, retries, timeouts and rate limits. The cache is in `.vercel/cache/jsgrids`, which Vercel keeps between builds. Entries are fresh for 24 hours, bundle sizes for 30 days because they belong to one version, and old ones are used if an API is down. Use a new `kind` if the shape of a cached value changes.
 - `lib/pages.ts` renders the HTML, and `lib/markdown.ts` renders the Markdown version of each page and `index.json`, for AI agents. `lib/prompt.ts` writes the text of the "Copy prompt" button.
 - `lib/layout.ts` has the header and the footer of every page.
 - `client.ts` filters and sorts the rendered cards and table rows in the browser. `styles.css` is the only stylesheet. Both are inlined into the pages.
@@ -44,7 +44,7 @@ Add `data/library-name.yml`, copying the fields from an existing file, then foll
 
 ## Adding a feature
 
-Add it to `lib/features.ts` with a title, abbreviation and description. Set `important: true` to point out libraries that lack it. Then set it in the YAML files where it applies.
+Add it to `lib/features.ts` with a title, abbreviation and description. Set `important: true` to point out libraries that lack it. Then set it in the YAML files where it applies. `esModules` and `signed` are the exception: `lib/stats.ts` reads them from npm.
 
 ## Icons
 

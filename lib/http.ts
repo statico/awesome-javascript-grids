@@ -12,7 +12,10 @@ const DEADLINE = 5 * 60 * 1000;
 
 // Milliseconds between requests to one host, to be polite.
 const INTERVAL = 200;
-const INTERVALS: Record<string, number> = { "api.npmjs.org": 2000 };
+const INTERVALS: Record<string, number> = {
+  "api.npmjs.org": 2000,
+  "deno.bundlejs.com": 500,
+};
 
 type CacheEntry<T> = { time: number; value: T | null };
 
@@ -80,6 +83,9 @@ export class Http {
    * not exist, which is cached too, and leaves out what it could not load. If
    * it fails, the old values are used, except when the API rejects our token:
    * that would go unnoticed while the numbers get older and older.
+   *
+   * A longer `ttl` is for ids that contain a version, because their values never
+   * change. It does not apply to null, which may be a temporary problem.
    */
   async cached<T>(
     kind: string,
@@ -89,13 +95,15 @@ export class Http {
       ids: string[],
       old: Map<string, T | null>,
     ) => Promise<Map<string, T | null>>,
+    ttl = CACHE_TTL,
   ): Promise<Map<string, T | null>> {
     const values = new Map<string, T | null>();
     const stale: string[] = [];
     for (const id of new Set(ids)) {
       const entry = await this.read<T>(kind, id);
       if (entry) values.set(id, entry.value);
-      if (entry && Date.now() - entry.time < CACHE_TTL) this.cacheHits++;
+      const maxAge = entry?.value === null ? CACHE_TTL : ttl;
+      if (entry && Date.now() - entry.time < maxAge) this.cacheHits++;
       else stale.push(id);
     }
 

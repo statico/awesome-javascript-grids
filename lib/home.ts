@@ -1,6 +1,13 @@
 import { AgentResourceNames, AgentResources } from "./agents.ts";
 import { type FeatureName, FeatureNames, Features } from "./features.ts";
-import { count, filesize, formatDate, formatMonth } from "./format.ts";
+import {
+  change,
+  count,
+  filesize,
+  formatDate,
+  formatMonth,
+  percent,
+} from "./format.ts";
 import { FrameworkNames, FrameworkTitles } from "./frameworks.ts";
 import { html, raw } from "./html.ts";
 import { icon, type IconName } from "./icons.ts";
@@ -195,15 +202,28 @@ const viewButton = (
 
 // Cards
 
-type Metric = { value?: string | false; href?: string; tip?: string };
+type Metric = {
+  value?: string | false;
+  href?: string;
+  tip?: string;
+};
 
 const metricsOf = (library: Library, now: Date) => {
   const { npmPackage, github, npm, packagephobia, status } = library;
   const version = npm?.version && `v${npm.version}`;
   const lastActivity = status?.lastActivity;
+  const trend = npm?.trend;
   return {
     stars: { value: github && count(github.stars), href: github?.url },
     downloads: { value: npm && count(npm.downloads), href: npm?.url },
+    trend: {
+      value: trend !== undefined && change(trend),
+      href: `https://npmtrends.com/${npmPackage}`,
+    },
+    bundle: {
+      value: npm?.bundleSize !== undefined && filesize(npm.bundleSize),
+      href: `https://bundlejs.com/?q=${encodeURIComponent(`${npmPackage}@${npm?.version}`)}`,
+    },
     forks: { value: github && count(github.forks), href: github?.url },
     size: {
       value: packagephobia && formatSize(packagephobia.installSize),
@@ -216,6 +236,10 @@ const metricsOf = (library: Library, now: Date) => {
     issues: {
       value: github && count(github.openIssues),
       href: github && `${github.url}/issues`,
+    },
+    resolved: {
+      value: github?.resolved !== undefined && percent(github.resolved),
+      href: github && `${github.url}/issues?q=is%3Aissue+is%3Aclosed`,
     },
     version: {
       value: version,
@@ -266,17 +290,31 @@ ${
     >
   </p>`
 }
+${
+  !!npm?.vulnerabilities?.length &&
+  html`<p class="status vulnerable">
+    ${icon("vulnerable")}<span
+      ><strong>Security.</strong> ${m.version.value} has known vulnerabilities:
+      ${npm.vulnerabilities.map(
+        (id) => html`<a href="https://osv.dev/vulnerability/${id}">${id}</a> `,
+      )}</span
+    >
+  </p>`
+}
 <p class="card-description">${library.description}</p>
 <div class="metrics">
 ${metric("star", m.stars, "%s stars on GitHub")}
 ${metric("download", m.downloads, "%s downloads on NPM in the last week")}
-${metric("fork", m.forks, "%s forks on GitHub")}
-${metric("package", m.size, "Package install size is %s")}
-${metric("users", m.contributors, "%s contributors on GitHub")}
-${metric("issue", m.issues, "%s open issues on GitHub")}
-${metric("version", m.version, "Version: %s")}
+${metric((npm?.trend ?? 0) < 0 ? "down" : "up", m.trend, "%s in a year, as a share of all NPM downloads")}
+${metric("package", m.bundle, "Bundle size is %s, minified and compressed")}
+${metric("disk", m.size, "Package install size is %s")}
 ${metric("dependencies", m.dependencies, "%s dependencies")}
+${metric("issue", m.issues, "%s open issues on GitHub")}
+${metric("resolved", m.resolved, "%s of the issues on GitHub are closed")}
+${metric("users", m.contributors, "%s contributors on GitHub")}
+${metric("version", m.version, "Version: %s")}
 ${metric("history", m.activity, "Last commit or release: %s")}
+${metric("fork", m.forks, "%s forks on GitHub")}
 </div>
 <ul class="features">${agents.map(
     (name) =>
@@ -351,7 +389,9 @@ const table = (libraries: Library[], now: Date) =>
         <th>Library</th>
         ${metricHeading("star", "Stars", "GitHub Stars")}
         ${metricHeading("download", "Downloads", "NPM Downloads (weekly)")}
-        ${metricHeading("package", "Size", "Package Install Size")}
+        ${metricHeading("up", "Trend", "Change in the Share of All NPM Downloads in a Year")}
+        ${metricHeading("package", "Bundle", "Bundle Size, Minified and Compressed")}
+        ${metricHeading("disk", "Installed", "Package Install Size")}
         ${metricHeading("fork", "Forks", "GitHub Forks")}
         ${metricHeading("issue", "Issues", "Open GitHub Issues")}
         ${metricHeading("version", "Version", `Latest NPM version as of ${formatDate(now)}`)}
@@ -381,14 +421,14 @@ const metricHeading = (name: IconName, title: string, tip: string) =>
   </th>`;
 
 const row = (library: Library, now: Date) => {
-  const { stars, downloads, size, forks, issues, version } = metricsOf(
-    library,
-    now,
-  );
+  const { stars, downloads, trend, bundle, size, forks, issues, version } =
+    metricsOf(library, now);
   const { status } = library;
   return html`<tr${isUnmaintained(library) && raw(" hidden")}><th scope="row"><a${href(library.homeUrl)}>${library.title}</a></th>${[
     stars,
     downloads,
+    trend,
+    bundle,
     size,
     forks,
     issues,

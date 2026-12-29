@@ -7,16 +7,21 @@ import {
   spyOn,
   test,
 } from "bun:test";
-import { mkdtemp, readdir, writeFile } from "node:fs/promises";
+import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { filesize } from "./format.ts";
 import { Http } from "./http.ts";
 import type { Library } from "./libraries.ts";
-import { addStats, lastPage } from "./stats.ts";
+import { addStats, lastPage, summarize } from "./stats.ts";
 
 const HOUR = 60 * 60 * 1000;
 const CONTRIBUTORS = "https://api.github.com/repos/new/name/contributors";
+
+// 20 downloads a day a year ago, and 30 a day now
+const YEAR = Array.from({ length: 365 }, (_, i) => ({
+  downloads: i < 100 ? 20 : 30,
+}));
 
 const library: Library = {
   id: "test",
@@ -43,6 +48,7 @@ const graphql = (stars: number) => () =>
         archivedAt: null,
         defaultBranchRef: { target: { committedDate: "2020-01-01T00:00:00Z" } },
         issues: { totalCount: 3 },
+        closedIssues: { totalCount: 9 },
         pullRequests: { totalCount: 4 },
       },
     },
@@ -68,7 +74,16 @@ beforeEach(async () => {
           link: `<${CONTRIBUTORS}?per_page=1&page=2>; rel="next", <${CONTRIBUTORS}?per_page=1&page=5>; rel="last"`,
         },
       }),
-    "https://api.npmjs.org": () => Response.json({ downloads: 6 }),
+    "https://api.npmjs.org/downloads/range/last-year/test-grid": () =>
+      Response.json({ downloads: YEAR }),
+    // All of npm: 20% more
+    "https://api.npmjs.org": () =>
+      Response.json({
+        downloads: YEAR.map((_, i) => ({ downloads: i < 100 ? 1000 : 1200 })),
+      }),
+    "https://deno.bundlejs.com": () =>
+      Response.json({ size: { rawCompressedSize: 8000 } }),
+    "https://api.osv.dev": () => Response.json({ results: [{}] }),
     "https://packagephobia.com": () => Response.json({ install: { bytes: 7 } }),
     "https://registry.npmjs.org": () =>
       Response.json({
@@ -78,7 +93,10 @@ beforeEach(async () => {
           "1.0.1": "2025-11-01T00:00:00Z",
           "2.0.0": "2025-10-01T00:00:00Z",
         },
-        versions: { "1.0.1": {}, "2.0.0": { dependencies: { a: "1" } } },
+        versions: {
+          "1.0.1": {},
+          "2.0.0": { dependencies: { a: "1" }, dist: { attestations: {} } },
+        },
       }),
   };
   spyOn(globalThis, "fetch").mockImplementation((async (
@@ -114,10 +132,24 @@ const later = (ms: number) => setSystemTime(new Date(Date.now() + ms));
 
 test("a second build within a day makes no requests", async () => {
   const first = await build();
-  expect(first.http.requests).toBe(5);
+  expect(first.http.requests).toBe(8);
   expect(first.result).toMatchObject({
-    github: { stars: 1, forks: 2, openIssues: 7, contributors: 5 },
-    npm: { downloads: 6, version: "2.0.0", dependencies: 1 },
+    github: {
+      stars: 1,
+      forks: 2,
+      openIssues: 7,
+      resolved: 0.75,
+      contributors: 5,
+    },
+    npm: {
+      downloads: 210,
+      trend: 0.25,
+      version: "2.0.0",
+      dependencies: 1,
+      bundleSize: 8000,
+      vulnerabilities: [],
+    },
+    features: { signed: true },
     packagephobia: { installSize: 7 },
     // Not "modified", which changes without a release.
     status: { name: "active", lastActivity: "2025-11-01T00:00:00Z" },
@@ -152,15 +184,16 @@ test("old data is used when every API fails", async () => {
   for (const key of Object.keys(routes)) routes[key] = status(500);
   const { result, http } = await build();
   expect(result).toEqual(first.result);
-  expect(http.failures).toHaveLength(5);
-  expect(http.requests).toBe(15); // Three attempts each
+  // Three attempts each. The bundle size is for a version, so it is still good.
+  expect(http.failures).toHaveLength(7);
+  expect(http.requests).toBe(21);
 });
 
 test("one failed API does not lose the library", async () => {
   routes["https://registry.npmjs.org"] = status(500);
   routes[CONTRIBUTORS] = status(403);
   const { result } = await build();
-  expect(result.npm).toMatchObject({ downloads: 6, version: undefined });
+  expect(result.npm).toMatchObject({ downloads: 210, version: undefined });
   // The last commit is old, but there may be a new release.
   expect(result.status?.name).toBe("unknown");
   expect(result.github).toMatchObject({ stars: 1 });
@@ -200,8 +233,9 @@ test("nothing from GitHub or npm at all fails the build", async () => {
     addStats(new Http(cacheDir), [{ ...library, npmPackage: null }]),
   ).rejects.toThrow("GITHUB_TOKEN is not set");
   process.env.GITHUB_TOKEN = "test-token";
+  delete routes["https://api.npmjs.org/downloads/range/last-year/test-grid"];
   routes["https://api.npmjs.org"] = status(500);
-  await expect(build()).rejects.toThrow("No npm data for any library");
+  await expect(build()).rejects.toThrow("No downloads data for any library");
 });
 
 test("a bad token fails the build, even with old data", async () => {
@@ -231,10 +265,10 @@ test("a broken connection is retried", async () => {
 
 test("a corrupt cache file is fetched again", async () => {
   await build();
-  const [file] = await readdir(join(cacheDir, "npm"));
-  await writeFile(join(cacheDir, "npm", file), '{"time": 17');
+  const file = "test-grid.json";
+  await writeFile(join(cacheDir, "downloads", file), '{"time": 17');
   const { result, http } = await build();
-  expect(result.npm?.downloads).toBe(6);
+  expect(result.npm?.downloads).toBe(210);
   expect(http.requests).toBe(1);
 });
 
@@ -257,7 +291,7 @@ test("a bot challenge is not retried", async () => {
   });
   const { result, http } = await build();
   expect(result.packagephobia?.installSize).toBeNull();
-  expect(http.requests).toBe(5);
+  expect(http.requests).toBe(8);
 });
 
 test("reads the last page from a Link header", () => {
@@ -282,4 +316,31 @@ test("a package that Package Phobia cannot install is not retried", async () => 
   const first = await build();
   expect(first.result.packagephobia?.installSize).toBeNull();
   expect((await build()).http.requests).toBe(0);
+});
+
+test("a package that bundlejs cannot bundle is tried again after a day", async () => {
+  const respond = routes["https://deno.bundlejs.com"];
+  routes["https://deno.bundlejs.com"] = status(503);
+  const first = await build();
+  expect(first.result.npm?.bundleSize).toBeUndefined();
+  expect((await build()).http.requests).toBe(0);
+  routes["https://deno.bundlejs.com"] = respond;
+  later(25 * HOUR);
+  expect((await build()).result.npm?.bundleSize).toBe(8000);
+});
+
+test("known vulnerabilities are reported", async () => {
+  routes["https://api.osv.dev"] = (init) => {
+    expect(String(init.body)).toContain("pkg:npm/test-grid@2.0.0");
+    return Response.json({ results: [{ vulns: [{ id: "GHSA-1" }] }] });
+  };
+  const { result } = await build();
+  expect(result.npm?.vulnerabilities).toEqual(["GHSA-1"]);
+  expect(String(spyOn(console, "warn").mock.calls)).toContain("GHSA-1");
+});
+
+test("growth needs a year with enough downloads", () => {
+  expect(summarize(Array(365).fill(10)).growth).toBeUndefined();
+  expect(summarize(Array(100).fill(1000)).growth).toBeUndefined();
+  expect(summarize(Array(365).fill(1000)).growth).toBe(1);
 });
