@@ -982,11 +982,11 @@ input[type="checkbox"]:focus-visible {
 .features {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 5px 8px;
+  gap: 9px 8px;
   padding-top: 14px;
   border-top: 1px solid var(--border);
   font-size: 13px;
-  line-height: 20px;
+  line-height: 16px;
 }
 
 .features li {
@@ -996,7 +996,6 @@ input[type="checkbox"]:focus-visible {
 }
 
 .features .icon {
-  margin-top: 2px;
   font-size: 16px;
 }
 
@@ -1007,10 +1006,9 @@ input[type="checkbox"]:focus-visible {
 }
 
 .terms {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   flex-grow: 1;
-  gap: 4px 20px;
+  gap: 4px;
   align-content: start;
 }
 
