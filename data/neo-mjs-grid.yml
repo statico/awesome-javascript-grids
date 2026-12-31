@@ -8,11 +8,14 @@ license: MIT License
 revenueModel: Free
 description: >
   The data grid built into the Neo.mjs application engine. Runs inside Neo.mjs
-  apps and includes row virtualization, pinned columns, cell editing, sorting,
-  filtering, record search, tree columns, sparkline columns and CSV export.
+  apps and includes row and column virtualization, pinned columns, cell editing,
+  sorting, filtering, record search, tree columns, sparkline columns and CSV
+  export.
 frameworks:
   vanilla: true
 agents:
+  skill: https://github.com/neomjs/neo-agent-skills/tree/dev/plugins/neo
+  mcp: https://www.npmjs.com/package/neo-neural-link
   llmsTxt: https://neomjs.com/llms.txt
 features:
   accessible: ARIA grid roles

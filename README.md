@@ -65,6 +65,7 @@
 - [Mantine React Table](https://www.mantine-react-table.com/) - A fully featured Mantine V7 implementation of TanStack React Table V8, forked from Material React Table.
 - [Material React Table](https://www.material-react-table.com/) - A fully featured Material UI V6 implementation of TanStack React Table V8, written from the ground up in TypeScript.
 - [MUI X Data Grid](https://mui.com/x/) - A React data grid for data-rich applications, with sorting, filtering, pagination, editing, and virtualization.
+- [Neo.mjs Grid](https://neomjs.com) - The data grid built into the Neo.mjs application engine, with row and column virtualization, pinned columns, cell editing, tree columns, sparkline columns, and CSV export.
 - [ngx-datatable](https://swimlane.gitbook.io/ngx-datatable/) - A feature-rich yet lightweight data table component for Angular.
 - [ParamQuery](https://paramquery.com/) - An open source initiative for the web whose easy to use interface is inspired by MS Excel and Google spreadsheets.
 - [React Base Table](https://autodesk.github.io/react-base-table/) - A react table component to display large datasets with high performance and flexibility.
